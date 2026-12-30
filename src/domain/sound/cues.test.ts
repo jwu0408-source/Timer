@@ -77,8 +77,8 @@ describe('알림 계획', () => {
     expect(VOICE_PREVIEW).toEqual(['v3', 'v2', 'v1', 'v_start']); // "삼, 이, 일, 시작"
   });
 
-  it('준비가 시작될 때: 짧은 비프와 "준비". 끝날 때는 그대로 "삼, 이, 일, 시작"', () => {
-    expect(startClips(makeTimer({ prepare_enabled: true }))).toEqual(['blip', 'v_prepare']);
+  it('준비가 시작될 때: "삐이-" 뒤에 "준비". 끝날 때는 그대로 "삼, 이, 일, 시작"', () => {
+    expect(startClips(makeTimer({ prepare_enabled: true }))).toEqual(['start_beep', 'v_prepare']);
     expect(startClips(makeTimer({ prepare_enabled: false }))).toEqual([]);
     const prepare = [...listSteps(buildSequence(bikeAndBag()))][0];
     expect([3, 2, 1].map((n) => countdownClip(prepare, {}, n))).toEqual(['v3', 'v2', 'v1']);

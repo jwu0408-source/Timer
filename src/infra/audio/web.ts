@@ -1,7 +1,8 @@
 import { VOICE_CLIPS, type Clip, type VoiceClip } from '../../domain/sound/cues';
 import { DEFAULT_VOICE, VOICES } from '../../domain/sound/sounds';
 import type { VoiceId } from '../../domain/timer/types';
-import { SYNTH, type SynthClip } from './synth';
+import { TICKTOCK } from '../../domain/sound/ticktock';
+import { FULL_LEVEL, SYNTH, type SynthClip } from './synth';
 import type { SoundPlayer } from './types';
 
 // Web Audio로 소리를 낸다 (CLAUDE.md 5.4 재생 구현).
@@ -61,6 +62,8 @@ export function createWebSoundPlayer(baseUrl: string = import.meta.env.BASE_URL)
   const voiceKey = (voice: VoiceId, clip: VoiceClip) => `${voice}:${clip}`;
   let voicesLoaded: Promise<void> = Promise.resolve();
   let playing: AudioBufferSourceNode[] = [];
+  /** 음성이 나오는 구간들 (오디오 시계 기준, 초). 이 동안의 째깍 소리는 줄여서 낸다 */
+  let voiceSpans: { from: number; to: number }[] = [];
   /** stop을 부르면 올라간다. 기다렸다 내려던 소리가 뒤늦게 나지 않게 한다 */
   let generation = 0;
 
@@ -120,6 +123,7 @@ export function createWebSoundPlayer(baseUrl: string = import.meta.env.BASE_URL)
         playing = playing.filter((s) => s !== source);
       };
       playing.push(source);
+      if (isVoice(clip)) voiceSpans.push({ from: at - 0.05, to: at + buffer.duration + 0.05 });
       at += buffer.duration + gap_ms / 1000;
       if (import.meta.env.DEV) {
         // 개발 중 확인용 기록: 실제로 무슨 소리를 냈는지
@@ -152,8 +156,34 @@ export function createWebSoundPlayer(baseUrl: string = import.meta.env.BASE_URL)
       });
     },
 
+    click({ clip, level, pitch, delay_ms }) {
+      const context = ctx; // 째깍 소리 때문에 오디오를 새로 열지는 않는다
+      const buffer = buffers.get(clip);
+      if (!context || !buffer) return;
+      const at = context.currentTime + 0.005 + Math.max(0, delay_ms) / 1000;
+      voiceSpans = voiceSpans.filter((s) => s.to > context.currentTime);
+      const overVoice = voiceSpans.some((s) => at >= s.from && at <= s.to);
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.playbackRate.value = pitch;
+      const gain = context.createGain();
+      // 버퍼는 가장 큰 크기(FULL_LEVEL)로 만들어져 있다. 원하는 크기만큼만 남긴다.
+      gain.gain.value = Math.min(1, (level / FULL_LEVEL) * (overVoice ? TICKTOCK.duck : 1));
+      source.connect(gain).connect(context.destination);
+      source.start(at);
+      source.onended = () => {
+        playing = playing.filter((s) => s !== source);
+      };
+      playing.push(source);
+      if (import.meta.env.DEV) {
+        const w = window as unknown as { __soundLog?: string[] };
+        (w.__soundLog ??= []).push(`${clip}@${Math.round(gain.gain.value * FULL_LEVEL * 100) / 100}x${Math.round(pitch * 100) / 100}`);
+      }
+    },
+
     stop() {
       generation++;
+      voiceSpans = [];
       for (const source of playing) {
         source.onended = null;
         try {

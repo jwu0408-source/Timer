@@ -1,6 +1,7 @@
 import type { Step } from '../timer/sequence';
 import type { CueType, SoundCueType, SoundOptions } from '../timer/types';
 import { soundFor, type SoundId } from './sounds';
+import type { TickTockClip } from './ticktock';
 
 // 알림 계획 (CLAUDE.md 5.4): 어느 시점에 무슨 소리를 내는지 정한다.
 // 여기서는 소리의 이름(Clip)만 정하고, 실제 재생은 infra/audio가 한다.
@@ -23,9 +24,8 @@ export type Clip =
   | 'tick'
   | SoundId
   | 'finish'
-  | 'blip' // 준비가 시작될 때의 짧은 비프
-  | 'clock_tick' // 째깍 소리의 "틱"
-  | 'clock_tock'; // 째깍 소리의 "톡"
+  | 'start_beep' // 준비가 시작될 때의 길고 강한 "삐이-"
+  | TickTockClip; // 째깍 소리 (ticktock.ts)
 
 export const VOICE_CLIPS: readonly VoiceClip[] = [
   'v3',
@@ -59,12 +59,15 @@ export const TRANSITION_VIBRATION: number[] = [200];
 export const FINISH_VIBRATION: number[] = [400, 120, 400, 120, 800];
 
 /**
- * TimerStarted: 준비 시간이 시작되는 순간 짧은 비프를 한 번 내고 바로 이어서 "준비"라고 말한다.
+ * TimerStarted: 준비 시간이 시작되는 순간 길고 강한 "삐이-"를 한 번 내고, 그 소리가 끝난 뒤에 "준비"라고 말한다.
  * 준비가 꺼져 있으면 아무 소리도 내지 않는다.
  */
 export function startClips(timer: { prepare_enabled: boolean }): Clip[] {
-  return timer.prepare_enabled ? ['blip', 'v_prepare'] : [];
+  return timer.prepare_enabled ? ['start_beep', 'v_prepare'] : [];
 }
+
+/** "삐이-"가 끝나고 "준비"라고 말하기까지의 틈 (ms). 두 소리가 겹치지 않게 한다 */
+export const START_BEEP_GAP_MS = 80;
 
 const isSoundCue = (cue: CueType): cue is SoundCueType => cue !== 'SET_END' && cue !== 'FINISH';
 

@@ -1,21 +1,18 @@
 import type { Clip } from '../../domain/sound/cues';
+import { TICKTOCK, type TickTockClip } from '../../domain/sound/ticktock';
 
 // 효과음을 직접 만든다 (틱, 비프, 벨, 휘슬, 부저, 축하 소리).
 // 음원 파일을 쓰지 않으므로 라이선스 문제가 없다. 소리를 바꾸려면 이 파일의 숫자를 고친다.
 
 export type SynthClip = Extract<
   Clip,
-  'tick' | 'beep' | 'bell' | 'whistle' | 'buzzer' | 'finish' | 'blip' | 'clock_tick' | 'clock_tock'
+  'tick' | 'beep' | 'bell' | 'whistle' | 'buzzer' | 'finish' | 'start_beep' | TickTockClip
 >;
 
 /** 음성과 효과음의 크기 (최대값). 음성 파일도 이 크기로 맞춰져 있다 */
 export const FULL_LEVEL = 0.9;
-/**
- * 째깍 소리의 크기. 음성과 효과음보다 확실히 작다 (틱은 약 4분의 1, 톡은 그보다 조금 더 작게).
- * 말과 겹쳐도 말이 잘 들린다. 더 작게 하거나 키우려면 이 두 값을 바꾼다.
- */
-export const CLOCK_TICK_LEVEL = 0.22;
-export const CLOCK_TOCK_LEVEL = 0.16;
+// 째깍 소리의 크기와 음높이는 domain/sound/ticktock.ts의 TICKTOCK에 모여 있다.
+// 여기서는 가장 큰 크기로 만들어 두고, 재생할 때 그 값에 맞춰 줄인다.
 
 const TAU = Math.PI * 2;
 
@@ -46,20 +43,37 @@ function render(
 const tick = (sr: number) =>
   render(sr, 0.07, (t) => Math.sin(TAU * 1100 * t) * Math.exp(-t * 55) * fade(t, 0.07, 0.002, 0.01));
 
-/** 준비가 시작될 때의 짧은 비프 */
-const blip = (sr: number) =>
-  render(sr, 0.16, (t) => (Math.sin(TAU * 988 * t) + 0.2 * Math.sin(TAU * 1976 * t)) * fade(t, 0.16, 0.004, 0.04));
+/**
+ * 준비가 시작될 때의 "삐이-": 0.7초 동안 이어지는 길고 강한 소리. 경기 시작 신호처럼 또렷하다.
+ * 음성과 같은 크기(0.9)로 맞추므로 소리가 깨지지 않는다.
+ */
+const start_beep = (sr: number) =>
+  render(sr, 0.7, (t) => {
+    // 배음을 얹어 작은 스피커에서도 또렷하게 들리게 한다.
+    const tone =
+      Math.sin(TAU * 1000 * t) + 0.45 * Math.sin(TAU * 2000 * t) + 0.3 * Math.sin(TAU * 3000 * t) + 0.12 * Math.sin(TAU * 5000 * t);
+    return tone * fade(t, 0.7, 0.006, 0.05);
+  });
 
-/** 째깍 소리: 시계처럼 아주 짧게 딱 하는 소리. 톡은 틱보다 낮고 작다 */
-const clock = (sr: number, freq: number, level: number) =>
+/** 차분한 째깍 소리 (준비, 휴식, 쿨다운): 시계처럼 아주 짧게 딱 하는 소리 */
+const clock = (sr: number, hz: number) =>
   render(
     sr,
     0.035,
-    (t) => (Math.sin(TAU * freq * t) + 0.5 * Math.sin(TAU * freq * 2.7 * t)) * Math.exp(-t * 160) * fade(t, 0.035, 0.0005, 0.008),
-    level,
+    (t) => (Math.sin(TAU * hz * t) + 0.5 * Math.sin(TAU * hz * 2.7 * t)) * Math.exp(-t * 160) * fade(t, 0.035, 0.0005, 0.008),
   );
-const clock_tick = (sr: number) => clock(sr, 2100, CLOCK_TICK_LEVEL);
-const clock_tock = (sr: number) => clock(sr, 1400, CLOCK_TOCK_LEVEL);
+const clock_tick = (sr: number) => clock(sr, TICKTOCK.calm.tick.hz);
+const clock_tock = (sr: number) => clock(sr, TICKTOCK.calm.tock.hz);
+
+/** 급박한 째깍 소리 (운동): 더 짧고 날카롭다 */
+const clock_sharp = (sr: number) => {
+  const hz = TICKTOCK.work.hz;
+  return render(
+    sr,
+    0.018,
+    (t) => (Math.sin(TAU * hz * t) + 0.6 * Math.sin(TAU * hz * 1.9 * t)) * Math.exp(-t * 330) * fade(t, 0.018, 0.0003, 0.004),
+  );
+};
 
 /** 비프: 짧은 전자음 */
 const beep = (sr: number) =>
@@ -137,7 +151,8 @@ export const SYNTH: Record<SynthClip, (sampleRate: number) => Float32Array> = {
   whistle,
   buzzer,
   finish,
-  blip,
+  start_beep,
   clock_tick,
   clock_tock,
+  clock_sharp,
 };

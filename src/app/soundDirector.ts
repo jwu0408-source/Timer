@@ -4,6 +4,7 @@ import {
   completionClips,
   countdownClip,
   previewClips,
+  START_BEEP_GAP_MS,
   startClips,
   VOICE_PREVIEW,
 } from '../domain/sound/cues';
@@ -25,15 +26,18 @@ export function startSoundDirector(): () => void {
       case 'TimerStarted':
         // 사용자가 버튼을 누른 바로 그 순간이다. 이때 오디오를 준비한다.
         soundPlayer.unlock();
-        // 준비 시간이 시작되면 짧은 비프와 "준비". 음성을 아직 읽는 중이면 다 읽고 낸다.
-        soundPlayer.play(startClips(timer), { voice: timer.voice, gap_ms: 0, wait: true });
+        // 준비 시간이 시작되면 길고 강한 "삐이-", 그 소리가 끝난 뒤에 "준비". 음성을 아직 읽는 중이면 다 읽고 낸다.
+        soundPlayer.play(startClips(timer), { voice: timer.voice, gap_ms: START_BEEP_GAP_MS, wait: true });
         break;
       case 'TimerResumed':
         soundPlayer.unlock();
         break;
       case 'TickTock':
         // 째깍 소리는 타이머마다 켜고 끈다. 값이 없는 예전 타이머는 켜짐이다.
-        if (timer.ticktock !== false) soundPlayer.play([event.kind === 'tick' ? 'clock_tick' : 'clock_tock']);
+        if (timer.ticktock !== false) {
+          const { clip, level, pitch } = event.beat;
+          soundPlayer.click({ clip, level, pitch, delay_ms: event.delay_ms });
+        }
         break;
       case 'IntervalEnding': {
         const clip = countdownClip(event.step, timer.sound_options, event.seconds_left);

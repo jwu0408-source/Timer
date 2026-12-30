@@ -33,6 +33,11 @@ const NOTICE_KEY = 'notification-notice-shown';
 
 /** 째깍 소리는 제때에서 이만큼 넘게 늦었으면 내지 않는다 (ms). 재개 직후 엉뚱한 때에 나지 않게 한다 */
 const TICKTOCK_LATE_LIMIT_MS = 120;
+/**
+ * 다음 박자를 이만큼 미리 보고 예약한다 (ms). 화면은 1초에 60번쯤 그려져서 그때그때 내면
+ * 박자가 조금씩 흔들린다. 미리 예약하면 운동 구간의 빠른 박자도 고르게 들린다.
+ */
+const TICKTOCK_LOOKAHEAD_MS = 40;
 
 const sameView = (a: RunView, b: RunView) =>
   a.status === b.status &&
@@ -66,13 +71,16 @@ export function useTimerRun(timer: Timer) {
     const run = runRef.current;
     if (run.phase !== 'RUNNING' || run.hidden) return;
     const v = getView(run, now);
-    const beat = tickTockBeat(v.step.duration_sec, v.step.duration_sec * 1000 - v.step_remaining_ms);
+    const elapsed = v.step.duration_sec * 1000 - v.step_remaining_ms;
+    const beat = tickTockBeat(v.step, elapsed + TICKTOCK_LOOKAHEAD_MS);
     if (!beat) return;
     const key = `${v.step.index}:${beat.n}`;
     if (key === lastBeat.current) return;
     lastBeat.current = key;
-    if (beat.late_ms <= TICKTOCK_LATE_LIMIT_MS) {
-      emitTimerEvent(timerRef.current, { type: 'TickTock', kind: beat.kind });
+    // 아직 오지 않은 박자면 그때까지 기다렸다 내도록 예약하고, 이미 지났으면 바로 낸다.
+    const delay_ms = beat.at_ms - elapsed;
+    if (-delay_ms <= TICKTOCK_LATE_LIMIT_MS) {
+      emitTimerEvent(timerRef.current, { type: 'TickTock', beat, delay_ms: Math.max(0, delay_ms) });
     }
   }, []);
 

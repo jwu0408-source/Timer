@@ -1,4 +1,4 @@
-import type { TickTockKind } from '../domain/sound/ticktock';
+import type { TickTockBeat } from '../domain/sound/ticktock';
 import type { TimerEvent } from '../domain/timer/run';
 import type { Timer } from '../domain/timer/types';
 
@@ -14,7 +14,7 @@ export type AppTimerEvent =
   | TimerEvent
   | { type: 'IntervalSkipped' }
   | { type: 'TimerAbandoned' }
-  | { type: 'TickTock'; kind: TickTockKind };
+  | { type: 'TickTock'; beat: TickTockBeat; delay_ms: number };
 
 type Listener = (timer: Timer, event: AppTimerEvent) => void;
 const listeners = new Set<Listener>();
