@@ -67,3 +67,41 @@
   display: flex;
   margin-top: 16px;
 }
+
+/* 음성: 여성 / 남성 */
+.snd-voice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  margin-bottom: 12px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 16px;
+  background: var(--bg-card);
+}
+.snd-voice > span {
+  font-size: 16px;
+  font-weight: 700;
+}
+.snd-voice-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-base);
+}
+.snd-voice-seg button {
+  min-width: 72px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.snd-voice-seg button.is-selected {
+  background: var(--phase-work);
+  color: var(--phase-on-work);
+  font-weight: 700;
+}

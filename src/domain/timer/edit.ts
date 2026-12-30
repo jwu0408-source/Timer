@@ -5,6 +5,7 @@ import {
   type Interval,
   type SoundOptions,
   type Timer,
+  type VoiceId,
 } from './types';
 
 // 타이머 편집의 커맨드 (CLAUDE.md 7.3). 모두 새 타이머를 돌려주는 순수 함수다.
@@ -122,8 +123,12 @@ export function setCooldown(timer: Timer, change: { enabled?: boolean; sec?: num
 }
 
 /** SoundOptionChanged: 사운드 편집에서 확인한 내용을 편집 중인 타이머에 담는다 */
-export function setSoundOptions(timer: Timer, sound_options: SoundOptions): Timer {
-  return { ...timer, sound_options: { ...sound_options } };
+export function setSoundOptions(
+  timer: Timer,
+  sound_options: SoundOptions,
+  voice: VoiceId = timer.voice,
+): Timer {
+  return { ...timer, sound_options: { ...sound_options }, voice };
 }
 
 /**

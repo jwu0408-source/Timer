@@ -18,13 +18,12 @@ import {
   type RunView,
   type TimerRun,
 } from '../domain/timer/run';
+import { FINISH_CUE_MS } from '../domain/sound/cues';
 import type { Timer } from '../domain/timer/types';
 import { platform } from './services';
 import { emitTimerEvent } from './timerEvents';
 import { useTimers } from './timersStore';
 
-/** 종료 화면을 보여 주는 시간. M3에서 축하 알림의 길이에 맞춘다 */
-export const FINISH_HOLD_MS = 3000;
 
 /** 화면이 가려졌다는 알림 없이 이만큼 멈춰 있었으면 가려졌던 것으로 본다 (iPhone 웹앱) */
 const FROZEN_GAP_MS = 1500;
@@ -71,7 +70,7 @@ export function useTimerRun(timer: Timer) {
         finishHold.current = setTimeout(() => {
           runRef.current = returnToIdle(runRef.current);
           refresh();
-        }, FINISH_HOLD_MS);
+        }, FINISH_CUE_MS);
       }
       refresh();
     },
@@ -158,7 +157,14 @@ export function useTimerRun(timer: Timer) {
     return () => platform.setKeepAwake(false);
   }, [active]);
 
-  useEffect(() => () => clearTimeout(finishHold.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(finishHold.current);
+      // AbandonTimer: 화면을 나가면 진행을 버리고 나던 소리도 끈다.
+      emitTimerEvent(timerRef.current, { type: 'TimerAbandoned' });
+    },
+    [],
+  );
 
   return {
     view,
@@ -194,7 +200,10 @@ export function useTimerRun(timer: Timer) {
       commit(resetTimer(runRef.current));
     },
     /** SkipInterval */
-    skip: () => commit(skipInterval(runRef.current, Date.now())),
+    skip() {
+      emitTimerEvent(timerRef.current, { type: 'IntervalSkipped' });
+      commit(skipInterval(runRef.current, Date.now()));
+    },
     /** 멈춘 곳부터 이어 하기 */
     resumeFromHidden() {
       setAwayMs(null);

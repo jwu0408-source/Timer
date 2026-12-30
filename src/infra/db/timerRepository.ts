@@ -1,13 +1,16 @@
-import { sanitizeSoundOptions } from '../../domain/sound/sounds';
+import { sanitizeSoundOptions, voiceOf } from '../../domain/sound/sounds';
 import { sortTimersForList } from '../../domain/timer/defaults';
 import type { TimerRepository } from '../../domain/timer/repository';
 import type { Timer } from '../../domain/timer/types';
 import { assertValidTimer } from '../../domain/timer/validate';
 import type { AppDb } from './db';
 
-/** 저장된 값을 앱이 쓰는 모양으로 맞춘다. 앱에서 빠진 사운드는 기본 알림으로 돌아간다 */
+/**
+ * 저장된 값을 앱이 쓰는 모양으로 맞춘다. 앱에서 빠진 사운드는 기본 알림으로 돌아간다.
+ * 목소리를 고르기 전에 저장한 타이머는 그대로 두고 여성으로 읽는다 (저장된 내용은 고치지 않는다).
+ */
 function fromStored(t: Timer): Timer {
-  return { ...t, sound_options: sanitizeSoundOptions(t.sound_options) };
+  return { ...t, sound_options: sanitizeSoundOptions(t.sound_options), voice: voiceOf(t.voice) };
 }
 
 export class DexieTimerRepository implements TimerRepository {
@@ -49,6 +52,7 @@ export class DexieTimerRepository implements TimerRepository {
           duration_sec: iv.duration_sec,
         })),
         sound_options: sanitizeSoundOptions(timer.sound_options),
+        voice: voiceOf(timer.voice),
         last_used_at: existing ? existing.last_used_at : timer.last_used_at,
         created_at: existing ? existing.created_at : timer.created_at,
         updated_at: now,

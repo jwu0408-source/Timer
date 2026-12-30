@@ -42,7 +42,7 @@ export function TimerEditScreen() {
 
   const [wheel, setWheel] = useState<Wheel | null>(null);
   const [options, setOptions] = useState(
-    () => !!draft && (draft.cycle_count > 1 || Object.keys(draft.sound_options).length > 0),
+    () => !!draft && (draft.cycle_count > 1 || Object.keys(draft.sound_options).length > 0 || draft.voice !== 'female'),
   );
   const [saveFailed, setSaveFailed] = useState(false);
   const sensors = useSensors(useSensor(PointerSensor));
@@ -317,6 +317,7 @@ export function TimerEditScreen() {
               </div>
               <span className={`row-value${changedSounds > 0 ? ' is-changed' : ''}`}>
                 {changedSounds > 0 ? `${changedSounds}개 바꿈` : '기본 알림'}
+                {draft.voice === 'male' ? ' · 남성' : ''}
               </span>
               <Icon name="chevron-right" />
             </button>

@@ -1,0 +1,94 @@
+import type { Step } from '../timer/sequence';
+import type { CueType, SoundCueType, SoundOptions } from '../timer/types';
+import { soundFor, type SoundId } from './sounds';
+
+// 알림 계획 (CLAUDE.md 5.4): 어느 시점에 무슨 소리를 내는지 정한다.
+// 여기서는 소리의 이름(Clip)만 정하고, 실제 재생은 infra/audio가 한다.
+
+/** 음성 9개 */
+export type VoiceClip =
+  | 'v3'
+  | 'v2'
+  | 'v1'
+  | 'v_start' // "시작"
+  | 'v_rest' // "휴식"
+  | 'v_prepare' // "준비"
+  | 'v_set_end' // "세트 종료"
+  | 'v_round_end' // "라운드 종료"
+  | 'v_cycle_end'; // "사이클 종료"
+
+/** 재생할 수 있는 소리 하나. 효과음은 사운드 id를 그대로 쓴다 */
+export type Clip = VoiceClip | 'tick' | SoundId | 'finish';
+
+export const VOICE_CLIPS: readonly VoiceClip[] = [
+  'v3',
+  'v2',
+  'v1',
+  'v_start',
+  'v_rest',
+  'v_prepare',
+  'v_set_end',
+  'v_round_end',
+  'v_cycle_end',
+];
+
+/** 기본 알림(음성)이 끝나는 순간에 하는 말 */
+const DEFAULT_WORD: Record<SoundCueType, VoiceClip> = {
+  PREPARE: 'v_prepare',
+  WORK: 'v_start',
+  REST: 'v_rest',
+  ROUND: 'v_round_end',
+  CYCLE: 'v_cycle_end',
+};
+
+const COUNT: Record<number, VoiceClip> = { 3: 'v3', 2: 'v2', 1: 'v1' };
+
+/** 운동 종료(축하) 알림의 길이. 이 시간이 지나면 종료 화면에서 대기로 돌아간다 */
+export const FINISH_CUE_MS = 3000;
+
+/** 진동: 전환 순간에 한 번, 종료 때 길게 (ms) */
+export const TRANSITION_VIBRATION: number[] = [200];
+export const FINISH_VIBRATION: number[] = [400, 120, 400, 120, 800];
+
+const isSoundCue = (cue: CueType): cue is SoundCueType => cue !== 'SET_END' && cue !== 'FINISH';
+
+/** 그 알림에 고른 효과음. 기본 알림이거나 바꿀 수 없는 알림이면 null */
+function effectFor(options: SoundOptions, cue: CueType | undefined): SoundId | null {
+  return cue && isSoundCue(cue) ? soundFor(options, cue) : null;
+}
+
+/**
+ * IntervalEnding: 단계가 끝나기 3, 2, 1초 전에 내는 소리.
+ * 기본 알림은 "3", "2", "1"을 말하고, 효과음을 고른 알림은 짧은 틱을 낸다.
+ * 세트 종료와 운동 종료는 바꿀 수 없으므로 언제나 음성으로 센다.
+ */
+export function countdownClip(
+  step: Pick<Step, 'end_cues'>,
+  options: SoundOptions,
+  seconds_left: number,
+): Clip | null {
+  if (!(seconds_left in COUNT)) return null;
+  return effectFor(options, step.end_cues[0]) ? 'tick' : COUNT[seconds_left];
+}
+
+/**
+ * IntervalCompleted, TimerFinished: 단계가 끝나는 순간에 차례로 내는 소리.
+ * 사이클의 마지막 세트에서는 "세트 종료" 바로 뒤에 사이클 알림이 이어진다.
+ */
+export function completionClips(step: Pick<Step, 'end_cues'>, options: SoundOptions): Clip[] {
+  return step.end_cues.map((cue): Clip => {
+    if (cue === 'FINISH') return 'finish';
+    if (cue === 'SET_END') return 'v_set_end';
+    return effectFor(options, cue) ?? DEFAULT_WORD[cue];
+  });
+}
+
+/** 사운드 목록에서 눌렀을 때 한 번 들려주는 소리 */
+export function previewClips(cue: SoundCueType, sound: SoundId | null): Clip[] {
+  if (sound) return [sound];
+  // 기본 알림은 실제로 들리는 대로 "3, 2, 1"과 그 알림의 말을 들려준다. 사이클은 세지 않는다.
+  return cue === 'CYCLE' ? [DEFAULT_WORD[cue]] : ['v3', 'v2', 'v1', DEFAULT_WORD[cue]];
+}
+
+/** 목소리를 골랐을 때 들려주는 말: "삼, 이, 일, 시작" */
+export const VOICE_PREVIEW: Clip[] = ['v3', 'v2', 'v1', 'v_start'];

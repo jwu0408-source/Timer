@@ -17,6 +17,9 @@ export type Interval = {
 
 export type SoundOptions = Partial<Record<SoundCueType, string>>;
 
+/** 기본 알림(음성)의 목소리 */
+export type VoiceId = 'female' | 'male';
+
 export type Timer = {
   id: string;
   name: string; // 1~20자, 중복 허용
@@ -30,6 +33,7 @@ export type Timer = {
   cooldown_sec: number; // 1~5999. 꺼도 값은 남긴다
   intervals: Interval[]; // 배열 순서가 진행 순서
   sound_options: SoundOptions; // 바꾼 것만. 없으면 기본 알림
+  voice: VoiceId; // 음성 알림의 목소리. 기본 여성. 이 값이 없는 예전 타이머는 여성으로 읽는다
   last_used_at: string | null; // 마지막으로 시작을 누른 시각(UTC)
   created_at: string;
   updated_at: string;

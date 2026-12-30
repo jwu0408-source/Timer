@@ -1,17 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useEditor } from '../../app/editorStore';
 import { handleBack, useNav } from '../../app/nav';
+import { previewSound, previewVoice, stopPreview } from '../../app/soundDirector';
 import {
   DEFAULT_SOUND_NAME,
   SOUNDS,
   SOUND_CUE_NAMES,
   SOUND_CUE_TYPES,
+  VOICES,
   changeSoundOption,
   soundFor,
   soundName,
   type SoundId,
 } from '../../domain/sound/sounds';
-import type { SoundCueType, SoundOptions } from '../../domain/timer/types';
+import type { SoundCueType, SoundOptions, VoiceId } from '../../domain/timer/types';
 import { BottomSheet } from '../components/BottomSheet';
 import { Icon } from '../components/Icon';
 import './TimerEditScreen.css';
@@ -41,20 +43,27 @@ const SOUND_ORDER: SoundId[] = ['whistle', 'bell', 'buzzer', 'beep'];
 export function SoundEditScreen() {
   const draft = useEditor((s) => s.draft);
   const [options, setOptions] = useState<SoundOptions>(() => ({ ...draft?.sound_options }));
+  const [voice, setVoice] = useState<VoiceId>(() => draft?.voice ?? 'female');
   const [picking, setPicking] = useState<SoundCueType | null>(null);
+
+  // 시트를 닫거나 화면을 나가면 들려주던 소리를 끈다.
+  useEffect(() => {
+    if (picking === null) stopPreview();
+  }, [picking]);
+  useEffect(() => stopPreview, []);
 
   if (!draft) return null;
 
   const confirm = () => {
     // SoundOptionChanged: 실제 저장은 타이머를 저장할 때 함께 된다.
-    useEditor.getState().soundOptionChanged(options);
+    useEditor.getState().soundOptionChanged(options, voice);
     useNav.getState().pop();
   };
 
   /** ChangeSoundOption: 한 번 들려주고 그 종류의 알림음을 바꾼다 */
   const choose = (cue: SoundCueType, sound: SoundId | null) => {
+    previewSound(cue, sound, voice);
     setOptions((o) => changeSoundOption(o, cue, sound));
-    // 소리를 들려주는 것은 M3에서 붙인다.
   };
 
   return (
@@ -67,6 +76,27 @@ export function SoundEditScreen() {
       </header>
 
       <div className="snd-body">
+        <div className="snd-voice">
+          <span id="snd-voice-label">음성</span>
+          <div className="snd-voice-seg" role="radiogroup" aria-labelledby="snd-voice-label">
+            {VOICES.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                role="radio"
+                aria-checked={voice === v.id}
+                className={voice === v.id ? 'is-selected' : undefined}
+                onClick={() => {
+                  // 누르면 "삼, 이, 일, 시작"을 그 목소리로 들려준다.
+                  previewVoice(v.id);
+                  setVoice(v.id);
+                }}
+              >
+                {v.name}
+              </button>
+            ))}
+          </div>
+        </div>
         <p className="snd-intro">
           이 타이머에만 적용돼요. 바꾸지 않으면 기본 알림 “3, 2, 1”을 써요.
         </p>

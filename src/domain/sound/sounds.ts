@@ -1,4 +1,4 @@
-import type { SoundCueType, SoundOptions } from '../timer/types';
+import type { SoundCueType, SoundOptions, VoiceId } from '../timer/types';
 
 // 사운드 목록 (CLAUDE.md 5.4). 코드 안의 고정 목록이다.
 // 사운드 id는 앱 버전이 바뀌어도 유지한다. 알림 계획(어느 시점에 무슨 소리)은 M3에서 더한다.
@@ -67,4 +67,20 @@ export function changeSoundOption(
 export function soundName(options: SoundOptions, cue: SoundCueType): string {
   const id = soundFor(options, cue);
   return SOUNDS.find((s) => s.id === id)?.name ?? DEFAULT_SOUND_NAME;
+}
+
+// ── 목소리 ───────────────────────────────────────────────────
+// 기본 알림(음성)의 목소리. 세트 종료를 포함한 모든 음성 알림에 똑같이 적용된다.
+// 효과음을 고른 알림은 목소리와 상관없이 효과음이 난다.
+
+export const VOICES: readonly { id: VoiceId; name: string }[] = [
+  { id: 'female', name: '여성' },
+  { id: 'male', name: '남성' },
+];
+
+export const DEFAULT_VOICE: VoiceId = 'female';
+
+/** 저장된 값을 목소리로 읽는다. 값이 없거나(예전 타이머) 모르는 값이면 여성 */
+export function voiceOf(value: unknown): VoiceId {
+  return VOICES.some((v) => v.id === value) ? (value as VoiceId) : DEFAULT_VOICE;
 }

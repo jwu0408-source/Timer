@@ -117,6 +117,30 @@ describe('타이머 저장소 (FR-10, FR-11)', () => {
     expect(await db.timers.count()).toBe(1);
   });
 
+  it('목소리를 고르기 전에 저장한 타이머는 그대로 두고 여성으로 읽는다', async () => {
+    const db = openDb();
+    const repo = new DexieTimerRepository(db);
+    // 예전 버전이 저장한 모양: voice 값이 없다.
+    const { voice: _voice, ...old } = makeTimer({ id: 'old', name: '예전 타이머' }, 'TABATA');
+    await db.timers.put(old as never);
+
+    expect((await repo.get('old'))?.voice).toBe('female');
+    expect((await repo.list())[0].voice).toBe('female');
+    // 저장된 내용은 고치지 않았다.
+    expect('voice' in ((await db.timers.get('old')) as object)).toBe(false);
+  });
+
+  it('고른 목소리는 타이머마다 저장된다', async () => {
+    const repo = new DexieTimerRepository(openDb());
+    await repo.save(makeTimer({ id: 'm', voice: 'male' }, 'TABATA'));
+    await repo.save(makeTimer({ id: 'f' }, 'ROUND'));
+    expect((await repo.get('m'))?.voice).toBe('male');
+    expect((await repo.get('f'))?.voice).toBe('female');
+    // 모르는 값은 여성으로 저장한다.
+    await repo.save(makeTimer({ id: 'x', voice: 'robot' as never }, 'ROUND'));
+    expect((await repo.get('x'))?.voice).toBe('female');
+  });
+
   it('저장된 사운드 id가 앱에서 빠졌으면 기본 알림으로 돌아간다', async () => {
     const db = openDb();
     const timer = makeTimer({ sound_options: { REST: 'bell' } });

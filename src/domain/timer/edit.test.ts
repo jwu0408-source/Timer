@@ -6,6 +6,7 @@ import {
   removeInterval,
   reorderIntervals,
   setCooldown,
+  setSoundOptions,
   setPrepare,
   setRepeat,
   setWorkRest,
@@ -76,6 +77,13 @@ describe('타이머 편집 커맨드', () => {
     expect(cooldownApplies({ set_count: 1, cycle_count: 1 })).toBe(false);
     expect(cooldownApplies({ set_count: 2, cycle_count: 1 })).toBe(true);
     expect(cooldownApplies({ set_count: 1, cycle_count: 2 })).toBe(true);
+  });
+
+  it('SoundOptionChanged는 알림음과 목소리를 함께 담는다', () => {
+    const t = setSoundOptions(bikeAndBag(), { REST: 'whistle' }, 'male');
+    expect(t).toMatchObject({ sound_options: { REST: 'whistle' }, voice: 'male' });
+    // 목소리를 주지 않으면 그대로 둔다.
+    expect(setSoundOptions(t, {}).voice).toBe('male');
   });
 
   it('normalizeDraft는 보이지 않는 시간만 기본값으로 되돌린다', () => {

@@ -1,4 +1,6 @@
 import Dexie from 'dexie';
+import type { SoundPlayer } from '../infra/audio/types';
+import { createWebSoundPlayer } from '../infra/audio/web';
 import { AppDb } from '../infra/db/db';
 import { DexieProfileRepository } from '../infra/db/profileRepository';
 import { DexieTimerRepository } from '../infra/db/timerRepository';
@@ -15,6 +17,7 @@ const db = new AppDb();
 export const timerRepository: TimerRepository = new DexieTimerRepository(db);
 export const profileRepository: ProfileRepository = new DexieProfileRepository(db);
 export const platform: Platform = createWebPlatform();
+export const soundPlayer: SoundPlayer = createWebSoundPlayer();
 
 // M0 확인 화면이 쓰던 임시 저장소를 지운다. 타이머와 프로필 저장소와는 별개다.
 void Dexie.delete('m0-check').catch(() => {});
