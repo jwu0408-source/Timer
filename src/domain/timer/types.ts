@@ -34,6 +34,7 @@ export type Timer = {
   intervals: Interval[]; // 배열 순서가 진행 순서
   sound_options: SoundOptions; // 바꾼 것만. 없으면 기본 알림
   voice: VoiceId; // 음성 알림의 목소리. 기본 여성. 이 값이 없는 예전 타이머는 여성으로 읽는다
+  ticktock: boolean; // 째깍 소리. 기본 켜짐. 이 값이 없는 예전 타이머는 켜짐으로 읽는다
   last_used_at: string | null; // 마지막으로 시작을 누른 시각(UTC)
   created_at: string;
   updated_at: string;

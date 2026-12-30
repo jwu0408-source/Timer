@@ -63,6 +63,9 @@
 .snd-item.is-selected > svg {
   color: var(--phase-work);
 }
+.snd-ticktock {
+  margin-bottom: 12px;
+}
 .snd-sheet-foot {
   display: flex;
   margin-top: 16px;

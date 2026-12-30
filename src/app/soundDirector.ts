@@ -4,6 +4,7 @@ import {
   completionClips,
   countdownClip,
   previewClips,
+  startClips,
   VOICE_PREVIEW,
 } from '../domain/sound/cues';
 import type { SoundId } from '../domain/sound/sounds';
@@ -22,9 +23,17 @@ export function startSoundDirector(): () => void {
   return onTimerEvent((timer, event) => {
     switch (event.type) {
       case 'TimerStarted':
-      case 'TimerResumed':
         // 사용자가 버튼을 누른 바로 그 순간이다. 이때 오디오를 준비한다.
         soundPlayer.unlock();
+        // 준비 시간이 시작되면 짧은 비프와 "준비". 음성을 아직 읽는 중이면 다 읽고 낸다.
+        soundPlayer.play(startClips(timer), { voice: timer.voice, gap_ms: 0, wait: true });
+        break;
+      case 'TimerResumed':
+        soundPlayer.unlock();
+        break;
+      case 'TickTock':
+        // 째깍 소리는 타이머마다 켜고 끈다. 값이 없는 예전 타이머는 켜짐이다.
+        if (timer.ticktock !== false) soundPlayer.play([event.kind === 'tick' ? 'clock_tick' : 'clock_tock']);
         break;
       case 'IntervalEnding': {
         const clip = countdownClip(event.step, timer.sound_options, event.seconds_left);

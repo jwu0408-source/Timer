@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildSequence, listSteps } from '../timer/sequence';
 import { bikeAndBag, makeTimer } from '../timer/testing';
-import { completionClips, countdownClip, previewClips, VOICE_PREVIEW } from './cues';
+import { completionClips, countdownClip, previewClips, startClips, VOICE_PREVIEW } from './cues';
 import { voiceOf } from './sounds';
 
 describe('알림 계획', () => {
@@ -75,6 +75,14 @@ describe('알림 계획', () => {
     expect(voiceOf('robot')).toBe('female');
     expect(makeTimer().voice).toBe('female'); // 새 타이머의 기본값
     expect(VOICE_PREVIEW).toEqual(['v3', 'v2', 'v1', 'v_start']); // "삼, 이, 일, 시작"
+  });
+
+  it('준비가 시작될 때: 짧은 비프와 "준비". 끝날 때는 그대로 "삼, 이, 일, 시작"', () => {
+    expect(startClips(makeTimer({ prepare_enabled: true }))).toEqual(['blip', 'v_prepare']);
+    expect(startClips(makeTimer({ prepare_enabled: false }))).toEqual([]);
+    const prepare = [...listSteps(buildSequence(bikeAndBag()))][0];
+    expect([3, 2, 1].map((n) => countdownClip(prepare, {}, n))).toEqual(['v3', 'v2', 'v1']);
+    expect(completionClips(prepare, {})).toEqual(['v_start']);
   });
 
   it('미리 듣기', () => {

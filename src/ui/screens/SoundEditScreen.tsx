@@ -16,6 +16,7 @@ import {
 import type { SoundCueType, SoundOptions, VoiceId } from '../../domain/timer/types';
 import { BottomSheet } from '../components/BottomSheet';
 import { Icon } from '../components/Icon';
+import { Toggle } from '../components/Toggle';
 import './TimerEditScreen.css';
 import './SoundEditScreen.css';
 
@@ -44,6 +45,7 @@ export function SoundEditScreen() {
   const draft = useEditor((s) => s.draft);
   const [options, setOptions] = useState<SoundOptions>(() => ({ ...draft?.sound_options }));
   const [voice, setVoice] = useState<VoiceId>(() => draft?.voice ?? 'female');
+  const [ticktock, setTicktock] = useState(() => draft?.ticktock ?? true);
   const [picking, setPicking] = useState<SoundCueType | null>(null);
 
   // 시트를 닫거나 화면을 나가면 들려주던 소리를 끈다.
@@ -56,7 +58,7 @@ export function SoundEditScreen() {
 
   const confirm = () => {
     // SoundOptionChanged: 실제 저장은 타이머를 저장할 때 함께 된다.
-    useEditor.getState().soundOptionChanged(options, voice);
+    useEditor.getState().soundOptionChanged(options, voice, ticktock);
     useNav.getState().pop();
   };
 
@@ -96,6 +98,13 @@ export function SoundEditScreen() {
               </button>
             ))}
           </div>
+        </div>
+        <div className="row snd-ticktock">
+          <div className="row-text">
+            <b>째깍 소리</b>
+            <span>진행되는 동안 작게 틱톡. 마지막 3초에는 멈춰요</span>
+          </div>
+          <Toggle label="째깍 소리" on={ticktock} onChange={setTicktock} />
         </div>
         <p className="snd-intro">
           이 타이머에만 적용돼요. 바꾸지 않으면 기본 알림 “3, 2, 1”을 써요.

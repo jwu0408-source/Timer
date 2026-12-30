@@ -30,8 +30,32 @@ const fallbackFor = (clip: VoiceClip): SynthClip =>
 
 const isVoice = (clip: Clip): clip is VoiceClip => (VOICE_CLIPS as readonly string[]).includes(clip);
 
+/** 효과음을 만들 때의 표본 수(1초당). 기기의 값과 달라도 브라우저가 맞춰서 재생한다 */
+const SYNTH_RATE = 44100;
+
 export function createWebSoundPlayer(baseUrl: string = import.meta.env.BASE_URL): SoundPlayer {
   let ctx: AudioContext | null = null;
+
+  // 효과음은 앱을 열고 잠깐 뒤에 하나씩 미리 만들어 둔다.
+  // 시작 버튼을 누르는 순간에 만들면 0.1초 넘게 걸려서 화면이 멈칫하고 첫 소리가 늦는다.
+  const synthData = new Map<SynthClip, Float32Array>();
+  const synthOf = (clip: SynthClip): Float32Array => {
+    let data = synthData.get(clip);
+    if (!data) {
+      data = SYNTH[clip](SYNTH_RATE);
+      synthData.set(clip, data);
+    }
+    return data;
+  };
+  const pending = Object.keys(SYNTH) as SynthClip[];
+  const warmUp = () => {
+    const clip = pending.shift();
+    if (!clip) return;
+    synthOf(clip);
+    setTimeout(warmUp, 30);
+  };
+  setTimeout(warmUp, 400);
+
   /** 효과음은 이름 그대로, 음성은 "목소리:이름"으로 넣어 둔다 */
   const buffers = new Map<string, AudioBuffer>();
   const voiceKey = (voice: VoiceId, clip: VoiceClip) => `${voice}:${clip}`;
@@ -62,9 +86,9 @@ export function createWebSoundPlayer(baseUrl: string = import.meta.env.BASE_URL)
     if (!Ctor) return null;
     const context = new Ctor();
     ctx = context;
-    for (const [clip, make] of Object.entries(SYNTH) as [SynthClip, (sr: number) => Float32Array][]) {
-      const data = make(context.sampleRate);
-      const buffer = context.createBuffer(1, data.length, context.sampleRate);
+    for (const clip of Object.keys(SYNTH) as SynthClip[]) {
+      const data = synthOf(clip);
+      const buffer = context.createBuffer(1, data.length, SYNTH_RATE);
       buffer.getChannelData(0).set(data);
       buffers.set(clip, buffer);
     }

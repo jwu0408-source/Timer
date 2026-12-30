@@ -19,6 +19,7 @@ import {
   type TimerRun,
 } from '../domain/timer/run';
 import { FINISH_CUE_MS } from '../domain/sound/cues';
+import { tickTockBeat } from '../domain/sound/ticktock';
 import type { Timer } from '../domain/timer/types';
 import { platform } from './services';
 import { emitTimerEvent } from './timerEvents';
@@ -29,6 +30,9 @@ import { useTimers } from './timersStore';
 const FROZEN_GAP_MS = 1500;
 
 const NOTICE_KEY = 'notification-notice-shown';
+
+/** 째깍 소리는 제때에서 이만큼 넘게 늦었으면 내지 않는다 (ms). 재개 직후 엉뚱한 때에 나지 않게 한다 */
+const TICKTOCK_LATE_LIMIT_MS = 120;
 
 const sameView = (a: RunView, b: RunView) =>
   a.status === b.status &&
@@ -54,6 +58,23 @@ export function useTimerRun(timer: Timer) {
   const [notice, setNotice] = useState(false);
   const lastPump = useRef(0);
   const finishHold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** 마지막으로 째깍 소리를 낸 박자 (단계 번호:박자 번호) */
+  const lastBeat = useRef<string | null>(null);
+
+  /** 진행 중이면 째깍 소리를 낼 때인지 본다. 일시정지와 돌아옴 선택 대기 중에는 내지 않는다 */
+  const tickTock = useCallback((now: number) => {
+    const run = runRef.current;
+    if (run.phase !== 'RUNNING' || run.hidden) return;
+    const v = getView(run, now);
+    const beat = tickTockBeat(v.step.duration_sec, v.step.duration_sec * 1000 - v.step_remaining_ms);
+    if (!beat) return;
+    const key = `${v.step.index}:${beat.n}`;
+    if (key === lastBeat.current) return;
+    lastBeat.current = key;
+    if (beat.late_ms <= TICKTOCK_LATE_LIMIT_MS) {
+      emitTimerEvent(timerRef.current, { type: 'TickTock', kind: beat.kind });
+    }
+  }, []);
 
   const refresh = useCallback(() => {
     const next = getView(runRef.current, Date.now());
@@ -105,6 +126,7 @@ export function useTimerRun(timer: Timer) {
           const r = tick(run, now);
           if (r.events.length > 0) commit(r);
           else refresh();
+          tickTock(now);
         }
       }
       lastPump.current = now;
@@ -119,7 +141,7 @@ export function useTimerRun(timer: Timer) {
       cancelAnimationFrame(raf);
       clearInterval(backup);
     };
-  }, [commit, comeBack, refresh]);
+  }, [commit, comeBack, refresh, tickTock]);
 
   useEffect(
     () =>
@@ -183,8 +205,12 @@ export function useTimerRun(timer: Timer) {
         localStorage.setItem(NOTICE_KEY, '1');
         setNotice(true);
       });
-      lastPump.current = Date.now();
-      commit(startTimer(runRef.current, Date.now()));
+      const now = Date.now();
+      lastPump.current = now;
+      lastBeat.current = null;
+      commit(startTimer(runRef.current, now));
+      // 시작하는 순간이 첫 박자다. 같은 시각으로 물어야 첫 "틱"이 빠지지 않는다.
+      tickTock(now);
     },
     /** PauseTimer */
     pause: () => commit(pauseTimer(runRef.current, Date.now())),
@@ -197,6 +223,7 @@ export function useTimerRun(timer: Timer) {
     reset() {
       clearTimeout(finishHold.current);
       setAwayMs(null);
+      lastBeat.current = null;
       commit(resetTimer(runRef.current));
     },
     /** SkipInterval */

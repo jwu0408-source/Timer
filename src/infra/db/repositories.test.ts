@@ -121,11 +121,14 @@ describe('타이머 저장소 (FR-10, FR-11)', () => {
     const db = openDb();
     const repo = new DexieTimerRepository(db);
     // 예전 버전이 저장한 모양: voice 값이 없다.
-    const { voice: _voice, ...old } = makeTimer({ id: 'old', name: '예전 타이머' }, 'TABATA');
+    const { voice: _voice, ticktock: _ticktock, ...old } = makeTimer({ id: 'old', name: '예전 타이머' }, 'TABATA');
     await db.timers.put(old as never);
 
     expect((await repo.get('old'))?.voice).toBe('female');
     expect((await repo.list())[0].voice).toBe('female');
+    // 째깍 소리도 값이 없으면 켜짐이다.
+    expect((await repo.get('old'))?.ticktock).toBe(true);
+    expect('ticktock' in ((await db.timers.get('old')) as object)).toBe(false);
     // 저장된 내용은 고치지 않았다.
     expect('voice' in ((await db.timers.get('old')) as object)).toBe(false);
   });
@@ -136,6 +139,10 @@ describe('타이머 저장소 (FR-10, FR-11)', () => {
     await repo.save(makeTimer({ id: 'f' }, 'ROUND'));
     expect((await repo.get('m'))?.voice).toBe('male');
     expect((await repo.get('f'))?.voice).toBe('female');
+    // 째깍 소리를 끈 것도 타이머마다 저장된다.
+    await repo.save(makeTimer({ id: 'quiet', ticktock: false }, 'ROUND'));
+    expect((await repo.get('quiet'))?.ticktock).toBe(false);
+    expect((await repo.get('f'))?.ticktock).toBe(true);
     // 모르는 값은 여성으로 저장한다.
     await repo.save(makeTimer({ id: 'x', voice: 'robot' as never }, 'ROUND'));
     expect((await repo.get('x'))?.voice).toBe('female');

@@ -12,13 +12,20 @@ export type VoiceClip =
   | 'v1'
   | 'v_start' // "시작"
   | 'v_rest' // "휴식"
-  | 'v_prepare' // "준비" (지금은 쓰지 않는다. 준비가 끝날 때는 "시작"이라고 말한다)
+  | 'v_prepare' // "준비". 준비 시간이 시작될 때 말한다 (끝날 때는 "시작")
   | 'v_set_end' // "세트 종료"
   | 'v_round_end' // "라운드 종료"
   | 'v_cycle_end'; // "사이클 종료"
 
 /** 재생할 수 있는 소리 하나. 효과음은 사운드 id를 그대로 쓴다 */
-export type Clip = VoiceClip | 'tick' | SoundId | 'finish';
+export type Clip =
+  | VoiceClip
+  | 'tick'
+  | SoundId
+  | 'finish'
+  | 'blip' // 준비가 시작될 때의 짧은 비프
+  | 'clock_tick' // 째깍 소리의 "틱"
+  | 'clock_tock'; // 째깍 소리의 "톡"
 
 export const VOICE_CLIPS: readonly VoiceClip[] = [
   'v3',
@@ -50,6 +57,14 @@ export const FINISH_CUE_MS = 3000;
 /** 진동: 전환 순간에 한 번, 종료 때 길게 (ms) */
 export const TRANSITION_VIBRATION: number[] = [200];
 export const FINISH_VIBRATION: number[] = [400, 120, 400, 120, 800];
+
+/**
+ * TimerStarted: 준비 시간이 시작되는 순간 짧은 비프를 한 번 내고 바로 이어서 "준비"라고 말한다.
+ * 준비가 꺼져 있으면 아무 소리도 내지 않는다.
+ */
+export function startClips(timer: { prepare_enabled: boolean }): Clip[] {
+  return timer.prepare_enabled ? ['blip', 'v_prepare'] : [];
+}
 
 const isSoundCue = (cue: CueType): cue is SoundCueType => cue !== 'SET_END' && cue !== 'FINISH';
 

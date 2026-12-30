@@ -127,8 +127,9 @@ export function setSoundOptions(
   timer: Timer,
   sound_options: SoundOptions,
   voice: VoiceId = timer.voice,
+  ticktock: boolean = timer.ticktock,
 ): Timer {
-  return { ...timer, sound_options: { ...sound_options }, voice };
+  return { ...timer, sound_options: { ...sound_options }, voice, ticktock };
 }
 
 /**

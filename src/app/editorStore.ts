@@ -25,7 +25,7 @@ type EditorState = {
   setRepeat(change: { round_count?: number; set_count?: number; cycle_count?: number }): void;
   setCooldown(change: { enabled?: boolean; sec?: number }): void;
   /** SoundOptionChanged */
-  soundOptionChanged(options: SoundOptions, voice: VoiceId): void;
+  soundOptionChanged(options: SoundOptions, voice: VoiceId, ticktock: boolean): void;
   /** SaveTimer. 값이 잘못됐으면 저장하지 않고 null을 돌려준다 */
   saveTimer(): Promise<Timer | null>;
 };
@@ -54,7 +54,8 @@ export const useEditor = create<EditorState>((set, get) => {
     removeInterval: (id) => apply((t) => edit.removeInterval(t, id)),
     setRepeat: (change) => apply((t) => edit.setRepeat(t, change)),
     setCooldown: (change) => apply((t) => edit.setCooldown(t, change)),
-    soundOptionChanged: (options, voice) => apply((t) => edit.setSoundOptions(t, options, voice)),
+    soundOptionChanged: (options, voice, ticktock) =>
+      apply((t) => edit.setSoundOptions(t, options, voice, ticktock)),
 
     async saveTimer() {
       const { draft } = get();

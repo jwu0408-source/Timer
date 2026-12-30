@@ -21,6 +21,7 @@ import {
 } from '../../domain/timer/types';
 import { charLength, type TimerError } from '../../domain/timer/validate';
 import { Icon } from '../components/Icon';
+import { Toggle } from '../components/Toggle';
 import { CountWheelSheet, TimeWheelSheet } from '../components/WheelSheets';
 import { formatClock } from '../format';
 import './TimerEditScreen.css';
@@ -358,19 +359,6 @@ export function TimerEditScreen() {
         />
       )}
     </div>
-  );
-}
-
-function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange(on: boolean): void }) {
-  return (
-    <button
-      type="button"
-      className="toggle"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-    />
   );
 }
 

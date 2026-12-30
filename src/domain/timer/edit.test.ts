@@ -84,6 +84,9 @@ describe('타이머 편집 커맨드', () => {
     expect(t).toMatchObject({ sound_options: { REST: 'whistle' }, voice: 'male' });
     // 목소리를 주지 않으면 그대로 둔다.
     expect(setSoundOptions(t, {}).voice).toBe('male');
+    // 째깍 소리도 함께 담는다. 기본은 켜짐이다.
+    expect(t.ticktock).toBe(true);
+    expect(setSoundOptions(t, {}, 'male', false).ticktock).toBe(false);
   });
 
   it('normalizeDraft는 보이지 않는 시간만 기본값으로 되돌린다', () => {

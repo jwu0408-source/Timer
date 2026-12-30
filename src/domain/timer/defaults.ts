@@ -34,6 +34,7 @@ export function draftTimer(type: TimerType, now: Date = new Date()): Timer {
     intervals: [newInterval('WORK', tabata ? 20 : 60), newInterval('REST', tabata ? 10 : 30)],
     sound_options: {},
     voice: 'female',
+    ticktock: true,
     last_used_at: null,
     created_at: at,
     updated_at: at,

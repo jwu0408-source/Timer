@@ -3,7 +3,19 @@ import type { Clip } from '../../domain/sound/cues';
 // 효과음을 직접 만든다 (틱, 비프, 벨, 휘슬, 부저, 축하 소리).
 // 음원 파일을 쓰지 않으므로 라이선스 문제가 없다. 소리를 바꾸려면 이 파일의 숫자를 고친다.
 
-export type SynthClip = Extract<Clip, 'tick' | 'beep' | 'bell' | 'whistle' | 'buzzer' | 'finish'>;
+export type SynthClip = Extract<
+  Clip,
+  'tick' | 'beep' | 'bell' | 'whistle' | 'buzzer' | 'finish' | 'blip' | 'clock_tick' | 'clock_tock'
+>;
+
+/** 음성과 효과음의 크기 (최대값). 음성 파일도 이 크기로 맞춰져 있다 */
+export const FULL_LEVEL = 0.9;
+/**
+ * 째깍 소리의 크기. 음성과 효과음보다 확실히 작다 (틱은 약 4분의 1, 톡은 그보다 조금 더 작게).
+ * 말과 겹쳐도 말이 잘 들린다. 더 작게 하거나 키우려면 이 두 값을 바꾼다.
+ */
+export const CLOCK_TICK_LEVEL = 0.22;
+export const CLOCK_TOCK_LEVEL = 0.16;
 
 const TAU = Math.PI * 2;
 
@@ -12,7 +24,12 @@ function fade(t: number, dur: number, attack: number, release: number): number {
   return Math.min(1, t / attack, Math.max(0, dur - t) / release);
 }
 
-function render(sr: number, dur: number, fn: (t: number, i: number) => number): Float32Array {
+function render(
+  sr: number,
+  dur: number,
+  fn: (t: number, i: number) => number,
+  level: number = FULL_LEVEL,
+): Float32Array {
   const out = new Float32Array(Math.ceil(sr * dur));
   let peak = 0;
   for (let i = 0; i < out.length; i++) {
@@ -20,7 +37,7 @@ function render(sr: number, dur: number, fn: (t: number, i: number) => number): 
     peak = Math.max(peak, Math.abs(out[i]));
   }
   // 체육관에서도 들리게 크기를 맞춘다.
-  const gain = peak > 0 ? 0.9 / peak : 1;
+  const gain = peak > 0 ? level / peak : 1;
   for (let i = 0; i < out.length; i++) out[i] *= gain;
   return out;
 }
@@ -28,6 +45,21 @@ function render(sr: number, dur: number, fn: (t: number, i: number) => number): 
 /** 짧은 틱: 3초 전부터 세는 소리 */
 const tick = (sr: number) =>
   render(sr, 0.07, (t) => Math.sin(TAU * 1100 * t) * Math.exp(-t * 55) * fade(t, 0.07, 0.002, 0.01));
+
+/** 준비가 시작될 때의 짧은 비프 */
+const blip = (sr: number) =>
+  render(sr, 0.16, (t) => (Math.sin(TAU * 988 * t) + 0.2 * Math.sin(TAU * 1976 * t)) * fade(t, 0.16, 0.004, 0.04));
+
+/** 째깍 소리: 시계처럼 아주 짧게 딱 하는 소리. 톡은 틱보다 낮고 작다 */
+const clock = (sr: number, freq: number, level: number) =>
+  render(
+    sr,
+    0.035,
+    (t) => (Math.sin(TAU * freq * t) + 0.5 * Math.sin(TAU * freq * 2.7 * t)) * Math.exp(-t * 160) * fade(t, 0.035, 0.0005, 0.008),
+    level,
+  );
+const clock_tick = (sr: number) => clock(sr, 2100, CLOCK_TICK_LEVEL);
+const clock_tock = (sr: number) => clock(sr, 1400, CLOCK_TOCK_LEVEL);
 
 /** 비프: 짧은 전자음 */
 const beep = (sr: number) =>
@@ -105,4 +137,7 @@ export const SYNTH: Record<SynthClip, (sampleRate: number) => Float32Array> = {
   whistle,
   buzzer,
   finish,
+  blip,
+  clock_tick,
+  clock_tock,
 };
