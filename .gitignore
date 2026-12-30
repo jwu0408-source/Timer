@@ -1,5 +1,16 @@
+# 비밀 값
 .env
+.env.*
+*.jks
+*.keystore
+
+# 설치/빌드 결과물
+node_modules/
+dist/
+dev-dist/
+
+# 로컬 설정
 CLAUDE.md
 mcp.json
-package.json
 settings.json
+.claude/settings.local.json

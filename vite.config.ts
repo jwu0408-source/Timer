@@ -1,14 +1,15 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// base: 호스팅 방식이 정해지면 바꾼다. GitHub Pages면 '/저장소이름/', Cloudflare Pages면 '/'.
+// 호스팅은 Cloudflare Pages라서 base는 '/'다.
 export default defineConfig({
   base: '/',
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      includeAssets: ['icon-180.png'],
       manifest: {
         name: '운동 타이머',
         short_name: '운동 타이머',
@@ -24,5 +25,6 @@ export default defineConfig({
       },
     }),
   ],
-  test: { environment: 'jsdom' },
+  // M1에서 테스트가 생기기 전까지는 테스트 파일이 없어도 통과시킨다.
+  test: { environment: 'jsdom', passWithNoTests: true },
 });
