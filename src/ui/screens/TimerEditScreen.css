@@ -1,0 +1,358 @@
+/* SCR-TMR-03 타이머 편집 */
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: calc(env(safe-area-inset-top) + 64px);
+  padding: env(safe-area-inset-top) 12px 0 8px;
+}
+.topbar-back {
+  width: 40px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.topbar-title {
+  flex: 1;
+  min-width: 0;
+  margin-left: 2px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar-save {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--phase-work);
+  color: var(--phase-on-work);
+  font-size: 16px;
+  font-weight: 700;
+}
+.topbar-save:active {
+  filter: brightness(0.9);
+}
+
+.edit-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 16px 28px;
+}
+.edit-label {
+  margin: 2px 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.edit-section {
+  margin: 24px 4px 12px;
+}
+.edit-section h3 {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.edit-section p {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.edit-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.edit-stack.is-tight {
+  gap: 8px;
+}
+.edit-error {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--status-danger);
+  word-break: keep-all;
+}
+.edit-error.is-below {
+  margin-top: 6px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 2px solid transparent;
+}
+.field:focus-within {
+  border-color: var(--line-default);
+}
+.field.is-error {
+  border-color: var(--status-danger);
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
+  border: 0;
+  outline: none;
+  font-size: 16px;
+  font-weight: 500;
+}
+.field input::placeholder {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+.field span {
+  flex: none;
+  margin-left: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--bg-card);
+}
+button.row {
+  width: 100%;
+  text-align: left;
+}
+button.row:active {
+  background: #202227;
+}
+.row-text {
+  flex: 1;
+  min-width: 0;
+}
+.row-text b {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.row-text > span {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.row-text b i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--phase-work);
+}
+.row-text b i.is-rest {
+  background: var(--phase-rest);
+}
+.row-value {
+  flex: none;
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+.row-value.is-changed {
+  color: var(--phase-work);
+  font-weight: 500;
+}
+.row > svg {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.chip {
+  flex: none;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 9px;
+  border-radius: 10px;
+  background: var(--bg-raised);
+  border: 2px solid transparent;
+  font-family: var(--font-num);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1;
+  text-align: center;
+}
+.chip:active {
+  filter: brightness(1.2);
+}
+.chip.is-error {
+  border-color: var(--status-danger);
+}
+
+.toggle {
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--line-default);
+  transition: background-color 0.15s;
+}
+.toggle::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  transition: transform 0.15s;
+}
+.toggle[aria-checked='true'] {
+  background: var(--phase-work);
+}
+.toggle[aria-checked='true']::after {
+  background: var(--phase-on-work);
+  transform: translateX(20px);
+}
+
+/* 구간 목록 (커스텀) */
+.ivrow {
+  position: relative;
+  border-radius: 16px;
+  background: var(--bg-card);
+  padding: 0 4px 0 8px;
+  touch-action: pan-y;
+}
+.ivrow.is-dragging {
+  z-index: 5;
+  background: var(--bg-raised);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+.ivrow-main {
+  display: flex;
+  align-items: center;
+  height: 60px;
+}
+.ivrow-handle {
+  flex: none;
+  width: 40px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--text-tertiary);
+  touch-action: none;
+  cursor: grab;
+}
+.ivrow-tag {
+  flex: none;
+  margin-left: 2px;
+  min-width: 40px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  background: var(--phase-work);
+  color: var(--phase-on-work);
+}
+.ivrow-tag.is-rest {
+  background: var(--phase-rest);
+  color: var(--phase-on-rest);
+}
+.ivrow-name {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0 6px 0 4px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: none;
+  border: 0;
+  outline: none;
+  font-size: 16px;
+  font-weight: 500;
+}
+.ivrow-name:focus {
+  background: var(--bg-base);
+}
+.ivrow-name::placeholder {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+.ivrow-remove {
+  flex: none;
+  width: 40px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+}
+.ivrow-remove:disabled {
+  opacity: 0.3;
+}
+.ivrow .edit-error {
+  padding: 0 12px 10px 44px;
+  margin-top: -4px;
+}
+.iv-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 52px;
+  border-radius: 16px;
+  border: 2px dashed var(--line-default);
+  color: var(--phase-work);
+  font-size: 16px;
+  font-weight: 700;
+}
+.iv-add:active {
+  background: var(--bg-card);
+}
+
+.edit-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 12px 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.edit-options svg {
+  color: var(--text-secondary);
+}
+
+.edit-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 88px;
+  padding: 16px 24px calc(env(safe-area-inset-bottom) + 16px);
+  background: var(--bg-card);
+}
+.edit-foot span {
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+.edit-foot b {
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1;
+  color: var(--phase-work);
+}
+.edit-foot .edit-error {
+  flex: 1;
+  text-align: right;
+}

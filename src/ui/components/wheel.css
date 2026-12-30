@@ -1,0 +1,106 @@
+/* 시간과 횟수를 고르는 휠. 스크롤 스냅으로 만든다. */
+.wheels {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 0 14px;
+}
+.wheels-colon {
+  width: 20px;
+  text-align: center;
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--text-secondary);
+  padding-bottom: 6px;
+}
+
+.wheel {
+  --item-h: 45px;
+  --sel-shift: -9px;
+  position: relative;
+  width: 104px;
+  height: calc(var(--item-h) * 5);
+}
+.wheel.is-wide {
+  width: 124px;
+  --sel-shift: -24px;
+}
+.wheel-box {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 64px;
+  margin-top: -32px;
+  border-radius: 14px;
+  background: var(--bg-raised);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+.wheel-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  outline: none;
+}
+.wheel-scroll::-webkit-scrollbar {
+  display: none;
+}
+.wheel-pad {
+  height: calc(var(--item-h) * 2);
+}
+.wheel-item {
+  height: var(--item-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: center;
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--text-tertiary);
+  opacity: 0;
+}
+/* 가운데에서 떨어진 칸 수(data-d)에 따라 크기와 색이 달라진다 */
+.wheel-item[data-d='2'],
+.wheel-item[data-d='-2'] {
+  opacity: 1;
+}
+.wheel-item[data-d='1'],
+.wheel-item[data-d='-1'] {
+  opacity: 1;
+  font-size: 36px;
+  color: var(--text-secondary);
+}
+.wheel-item[data-d='-1'] {
+  transform: translateY(-10px);
+}
+.wheel-item[data-d='1'] {
+  transform: translateY(10px);
+}
+.wheel-item[data-d='0'] {
+  opacity: 1;
+  font-size: 48px;
+  color: var(--phase-work);
+  transform: translateX(var(--sel-shift));
+}
+
+.wheel-actions {
+  display: flex;
+  gap: 12px;
+}

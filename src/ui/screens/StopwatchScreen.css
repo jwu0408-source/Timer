@@ -1,0 +1,67 @@
+/* SCR-STW-01 스톱워치. 버튼은 타이머 화면의 것을 그대로 쓴다. */
+.sw-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px calc(env(safe-area-inset-bottom) + 24px);
+}
+.sw-clock {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.sw-clock.has-laps {
+  flex: none;
+  padding: 28px 0 18px;
+}
+.sw-digits {
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: min(25cqw, 20dvh);
+  line-height: 1;
+}
+.sw-clock.is-paused .sw-digits {
+  color: var(--text-secondary);
+}
+.sw-unit {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.12em;
+}
+.sw-laps {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sw-lap {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--bg-card);
+}
+.sw-lap span {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.sw-lap:first-child span {
+  color: var(--phase-work);
+}
+.sw-lap b {
+  font-family: var(--font-num);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1;
+}

@@ -1,0 +1,328 @@
+/* SCR-TMR-04 타이머. 화면 전체 색이 구간 종류에 따라 바뀐다. */
+.screen.tm {
+  --tone: var(--phase-prepare);
+  --tone-on: var(--phase-on-prepare);
+  --p-bg: var(--bg-base);
+  --p-on: var(--text-primary);
+  background: var(--p-bg);
+  color: var(--p-on);
+}
+.tm.is-work {
+  --tone: var(--phase-work);
+  --tone-on: var(--phase-on-work);
+}
+.tm.is-rest {
+  --tone: var(--phase-rest);
+  --tone-on: var(--phase-on-rest);
+}
+.tm.is-running {
+  --p-bg: var(--tone);
+  --p-on: var(--tone-on);
+}
+
+/* 상단 줄: 아래 영역과 뚜렷이 구분되는 어두운 띠 */
+.tm-top {
+  flex: none;
+  padding-top: env(safe-area-inset-top);
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--line-default);
+  color: var(--text-primary);
+}
+.tm.is-running .tm-top {
+  background: var(--bg-base);
+  border-bottom-color: var(--bg-base);
+}
+.tm-top-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 59px;
+  padding: 0 12px;
+}
+.tm-top-row h1 {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tm-top-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(245, 246, 247, 0.13);
+}
+.tm-top-btn:active:not(:disabled) {
+  background: rgba(245, 246, 247, 0.22);
+}
+.tm-top-btn:disabled svg {
+  opacity: 0.4;
+}
+
+.tm-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px calc(env(safe-area-inset-bottom) + 24px);
+}
+
+/* 전체 진행 */
+.tm-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.tm-total-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--p-on) 78%, transparent);
+}
+.tm-total-left {
+  font-family: var(--font-num);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1;
+}
+.tm-total-all {
+  margin-left: 6px;
+  font-family: var(--font-num);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--p-on) 60%, transparent);
+}
+.tm-bar {
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--p-on) 18%, transparent);
+  overflow: hidden;
+}
+.tm-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--p-on);
+}
+.tm.is-running .tm-bar i {
+  transition: width 1s linear;
+}
+
+/* 현재 구간 이름과 남은 시간 */
+.tm-center {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.tm-paused {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  margin-bottom: 2px;
+  border-radius: 8px;
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+.tm-name {
+  max-width: 100%;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--tone);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tm.is-running .tm-name {
+  color: var(--p-on);
+}
+.tm-digits {
+  margin-top: 4px;
+  font-family: var(--font-num);
+  font-weight: 700;
+  /* 화면 너비에 맞춰 줄어들되 가능한 한 크게 (NFR-03: 2m 거리에서 읽힌다) */
+  font-size: min(41cqw, 27dvh);
+  line-height: 1;
+}
+.tm.is-paused .tm-digits {
+  color: var(--text-secondary);
+}
+.tm-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: 40px;
+  margin-top: -6px;
+  padding: 0 16px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--p-on) 10%, transparent);
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tm-next small {
+  font-size: 13px;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--p-on) 75%, transparent);
+}
+.tm-next span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 진행 위치 */
+.tm-stats {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.tm-stat {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 6px 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--p-on) 10%, transparent);
+  text-align: center;
+}
+.tm-stat span {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--p-on) 78%, transparent);
+}
+.tm-stat b {
+  display: block;
+  font-family: var(--font-num);
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tm-stat em {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* 버튼 */
+.tm-controls {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 20px;
+  min-height: 94px;
+}
+.tm-side {
+  flex: none;
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tm-side i {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--p-on) 12%, transparent);
+}
+.tm-side:active:not(:disabled) i {
+  background: color-mix(in srgb, var(--p-on) 22%, transparent);
+}
+.tm-side:disabled svg,
+.tm-side:disabled span {
+  opacity: 0.38;
+}
+.tm-main {
+  flex: 1;
+  max-width: 168px;
+  height: 64px;
+  border-radius: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--phase-work);
+  color: var(--phase-on-work);
+  font-size: 18px;
+  font-weight: 700;
+}
+.tm.is-running .tm-main {
+  background: var(--p-on);
+  color: var(--p-bg);
+}
+.tm-main:active {
+  filter: brightness(0.9);
+}
+
+/* 종료 */
+.tm-done-mark {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--phase-work);
+  color: var(--phase-on-work);
+}
+.tm-done-title {
+  margin-top: 28px;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.tm-done-body {
+  font-size: 16px;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+.tm-done-hint {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+.tm-controls.is-empty {
+  min-height: 34px;
+}
+
+.tm-notice {
+  position: absolute;
+  z-index: 30;
+  left: 16px;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom) + 16px);
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-size: 13px;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}

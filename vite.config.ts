@@ -10,6 +10,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon-180.png'],
+      // 글꼴까지 미리 받아 두어 비행기 모드에서도 글자가 그대로 보이게 한다 (NFR-04).
+      workbox: { globPatterns: ['**/*.{js,css,html,png,woff2}'] },
       manifest: {
         name: '운동 타이머',
         short_name: '운동 타이머',
