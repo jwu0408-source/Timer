@@ -1,0 +1,70 @@
+import type { SoundCueType, SoundOptions } from '../timer/types';
+
+// 사운드 목록 (CLAUDE.md 5.4). 코드 안의 고정 목록이다.
+// 사운드 id는 앱 버전이 바뀌어도 유지한다. 알림 계획(어느 시점에 무슨 소리)은 M3에서 더한다.
+
+export const SOUNDS = [
+  { id: 'beep', name: '비프' },
+  { id: 'bell', name: '벨' },
+  { id: 'whistle', name: '휘슬' },
+  { id: 'buzzer', name: '부저' },
+] as const;
+
+export type SoundId = (typeof SOUNDS)[number]['id'];
+
+/** 사운드 목록의 첫 줄. 음성 알림이며 저장할 때는 설정 줄을 지운다 */
+export const DEFAULT_SOUND_NAME = '기본 알림';
+
+export const SOUND_CUE_TYPES: readonly SoundCueType[] = [
+  'PREPARE',
+  'WORK',
+  'REST',
+  'ROUND',
+  'CYCLE',
+];
+
+export const SOUND_CUE_NAMES: Record<SoundCueType, string> = {
+  PREPARE: '준비',
+  WORK: '운동',
+  REST: '휴식',
+  ROUND: '라운드',
+  CYCLE: '사이클',
+};
+
+export function isSoundId(id: unknown): id is SoundId {
+  return SOUNDS.some((s) => s.id === id);
+}
+
+/** 앱에서 빠진 사운드 id나 모르는 알림 종류를 걸러 낸다. 걸러진 알림은 기본 알림이 된다 */
+export function sanitizeSoundOptions(options: SoundOptions | undefined): SoundOptions {
+  const out: SoundOptions = {};
+  for (const cue of SOUND_CUE_TYPES) {
+    const id = options?.[cue];
+    if (isSoundId(id)) out[cue] = id;
+  }
+  return out;
+}
+
+/** 그 알림 종류에 고른 사운드. 기본 알림이면 null */
+export function soundFor(options: SoundOptions, cue: SoundCueType): SoundId | null {
+  const id = options[cue];
+  return isSoundId(id) ? id : null;
+}
+
+/** ChangeSoundOption: 한 알림 종류의 사운드를 바꾼다. null이면 기본 알림으로 되돌린다 */
+export function changeSoundOption(
+  options: SoundOptions,
+  cue: SoundCueType,
+  sound: SoundId | null,
+): SoundOptions {
+  const out = { ...options };
+  if (sound === null) delete out[cue];
+  else out[cue] = sound;
+  return out;
+}
+
+/** 화면에 보여 줄 사운드 이름 */
+export function soundName(options: SoundOptions, cue: SoundCueType): string {
+  const id = soundFor(options, cue);
+  return SOUNDS.find((s) => s.id === id)?.name ?? DEFAULT_SOUND_NAME;
+}

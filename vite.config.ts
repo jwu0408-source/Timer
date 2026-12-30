@@ -25,6 +25,5 @@ export default defineConfig({
       },
     }),
   ],
-  // M1에서 테스트가 생기기 전까지는 테스트 파일이 없어도 통과시킨다.
-  test: { environment: 'jsdom', passWithNoTests: true },
+  test: { environment: 'jsdom' },
 });
