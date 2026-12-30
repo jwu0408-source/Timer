@@ -118,6 +118,11 @@ export function SoundEditScreen() {
               />
             ))}
           </div>
+          <div className="snd-sheet-foot">
+            <button type="button" className="btn is-primary" onClick={() => setPicking(null)}>
+              확인
+            </button>
+          </div>
         </BottomSheet>
       )}
     </div>

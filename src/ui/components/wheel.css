@@ -18,15 +18,12 @@
 }
 
 .wheel {
-  --item-h: 45px;
-  --sel-shift: -9px;
   position: relative;
   width: 104px;
-  height: calc(var(--item-h) * 5);
+  height: 225px; /* 45px 다섯 칸. WheelPicker.tsx의 ITEM_H와 맞춘다 */
 }
 .wheel.is-wide {
   width: 124px;
-  --sel-shift: -24px;
 }
 .wheel-box {
   position: absolute;
@@ -46,58 +43,40 @@
   color: var(--text-secondary);
   pointer-events: none;
 }
-.wheel-scroll {
+/* 브라우저 스크롤을 쓰지 않는다. 손가락의 움직임은 WheelPicker가 직접 받는다. */
+.wheel-view {
   position: absolute;
   inset: 0;
-  overflow-y: scroll;
-  scroll-snap-type: y mandatory;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
+  overflow: hidden;
+  touch-action: none;
   outline: none;
-}
-.wheel-scroll::-webkit-scrollbar {
-  display: none;
-}
-.wheel-pad {
-  height: calc(var(--item-h) * 2);
+  cursor: grab;
 }
 .wheel-item {
-  height: var(--item-h);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 45px;
+  margin-top: -22.5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  scroll-snap-align: center;
   font-family: var(--font-num);
   font-weight: 700;
-  font-size: 26px;
+  font-size: 48px;
   line-height: 1;
   color: var(--text-tertiary);
   opacity: 0;
+  will-change: transform;
+  pointer-events: none;
 }
-/* 가운데에서 떨어진 칸 수(data-d)에 따라 크기와 색이 달라진다 */
-.wheel-item[data-d='2'],
-.wheel-item[data-d='-2'] {
-  opacity: 1;
-}
-.wheel-item[data-d='1'],
-.wheel-item[data-d='-1'] {
-  opacity: 1;
-  font-size: 36px;
+/* 가운데에서 떨어진 칸 수(data-d)에 따라 색이 달라진다. 크기와 자리는 transform으로 정한다. */
+.wheel-item[data-d='1'] {
   color: var(--text-secondary);
 }
-.wheel-item[data-d='-1'] {
-  transform: translateY(-10px);
-}
-.wheel-item[data-d='1'] {
-  transform: translateY(10px);
-}
 .wheel-item[data-d='0'] {
-  opacity: 1;
-  font-size: 48px;
   color: var(--phase-work);
-  transform: translateX(var(--sel-shift));
 }
 
 .wheel-actions {

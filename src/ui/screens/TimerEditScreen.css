@@ -342,6 +342,7 @@ button.row:active {
   background: var(--bg-card);
 }
 .edit-foot span {
+  flex: none;
   font-size: 16px;
   color: var(--text-secondary);
 }
@@ -351,6 +352,11 @@ button.row:active {
   font-size: 36px;
   line-height: 1;
   color: var(--phase-work);
+  white-space: nowrap;
+}
+/* 100분 이상(시:분:초)은 글자가 길어서 조금 작게 */
+.edit-foot b.is-long {
+  font-size: 28px;
 }
 .edit-foot .edit-error {
   flex: 1;

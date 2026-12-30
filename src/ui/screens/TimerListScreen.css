@@ -98,11 +98,13 @@
 }
 .tcard-total {
   flex: none;
+  max-width: 55%;
   margin-left: 12px;
   text-align: right;
 }
 .tcard-total b {
   display: block;
+  white-space: nowrap;
   font-family: var(--font-num);
   font-weight: 600;
   font-size: 24px;

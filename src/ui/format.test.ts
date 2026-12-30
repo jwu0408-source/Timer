@@ -7,9 +7,13 @@ describe('화면 글자', () => {
     expect(formatClock(0)).toBe('00:00');
     expect(formatClock(30)).toBe('00:30');
     expect(formatClock(3010)).toBe('50:10');
-    expect(formatClock(6070)).toBe('101:10');
     expect(formatClock(5999)).toBe('99:59');
+    expect(formatClock(6000)).toBe('1:40:00');
+    expect(formatClock(6070)).toBe('1:41:10');
+    expect(formatClock(7200)).toBe('2:00:00');
     expect(formatClock(60000)).toBe('16:40:00');
+    // 가장 큰 설정에 가까운 값도 한 줄로 나온다.
+    expect(formatClock(5999 * 99 * 99 * 99)).toBe('1616895:28:21');
   });
 
   it('받침에 맞춰 을/를을 붙인다', () => {

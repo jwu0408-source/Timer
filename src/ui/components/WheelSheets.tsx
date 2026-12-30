@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import { LIMITS } from '../../domain/timer/types';
 import { BottomSheet } from './BottomSheet';
 import { WheelPicker } from './WheelPicker';
@@ -23,10 +23,14 @@ function Actions({ onClose, onConfirm }: { onClose(): void; onConfirm(): void })
   );
 }
 
+// 시트는 고른 값을 화면에 따로 그리지 않으므로 React 상태 없이 ref에만 둔다.
+// 휠은 멈췄을 때 onChange로 값을 알려 주고, 손을 떼는 순간 멈출 값을 targetRef에 적어 둔다.
+// 그래서 아직 도는 중에 확인을 눌러도 휠이 멈출 값으로 확정된다.
+
 /** 공통 시간 휠 (분, 초). 00:00도 고를 수 있지만 저장할 때 막는다 (EX-07) */
 export function TimeWheelSheet({ title, value, onConfirm, onClose }: SheetProps) {
-  const [min, setMin] = useState(Math.floor(value / 60));
-  const [sec, setSec] = useState(value % 60);
+  const min = useRef(Math.floor(value / 60));
+  const sec = useRef(value % 60);
   return (
     <BottomSheet
       title={title}
@@ -34,18 +38,38 @@ export function TimeWheelSheet({ title, value, onConfirm, onClose }: SheetProps)
       onClose={onClose}
     >
       <div className="wheels">
-        <WheelPicker min={0} max={99} value={min} onChange={setMin} cyclic pad unit="분" label="분" />
+        <WheelPicker
+          min={0}
+          max={99}
+          value={Math.floor(value / 60)}
+          onChange={(v) => (min.current = v)}
+          targetRef={min}
+          cyclic
+          pad
+          unit="분"
+          label="분"
+        />
         <div className="wheels-colon">:</div>
-        <WheelPicker min={0} max={59} value={sec} onChange={setSec} cyclic pad unit="초" label="초" />
+        <WheelPicker
+          min={0}
+          max={59}
+          value={value % 60}
+          onChange={(v) => (sec.current = v)}
+          targetRef={sec}
+          cyclic
+          pad
+          unit="초"
+          label="초"
+        />
       </div>
-      <Actions onClose={onClose} onConfirm={() => onConfirm(min * 60 + sec)} />
+      <Actions onClose={onClose} onConfirm={() => onConfirm(min.current * 60 + sec.current)} />
     </BottomSheet>
   );
 }
 
 /** 공통 횟수 휠 (1~99) */
 export function CountWheelSheet({ title, value, unit, onConfirm, onClose }: SheetProps & { unit: string }) {
-  const [count, setCount] = useState(value);
+  const count = useRef(value);
   return (
     <BottomSheet
       title={title}
@@ -56,14 +80,15 @@ export function CountWheelSheet({ title, value, unit, onConfirm, onClose }: Shee
         <WheelPicker
           min={LIMITS.REPEAT_MIN}
           max={LIMITS.REPEAT_MAX}
-          value={count}
-          onChange={setCount}
+          value={value}
+          onChange={(v) => (count.current = v)}
+          targetRef={count}
           unit={unit}
           wide
           label={title}
         />
       </div>
-      <Actions onClose={onClose} onConfirm={() => onConfirm(count)} />
+      <Actions onClose={onClose} onConfirm={() => onConfirm(count.current)} />
     </BottomSheet>
   );
 }

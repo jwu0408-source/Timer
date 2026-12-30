@@ -97,6 +97,7 @@ export function TimerEditScreen() {
   const cooldownError = showCooldown && draft.cooldown_enabled ? errorOf('cooldown_sec') : null;
   const changedSounds = Object.keys(draft.sound_options).length;
   const [work, rest] = draft.intervals;
+  const totalClock = formatClock(totalDurationSec(draft));
 
   return (
     <div className="screen">
@@ -328,7 +329,7 @@ export function TimerEditScreen() {
         {saveFailed ? (
           <p className="edit-error">저장하지 못했어요. 다시 눌러 주세요.</p>
         ) : (
-          <b>{formatClock(totalDurationSec(draft))}</b>
+          <b className={totalClock.length > 5 ? 'is-long' : undefined}>{totalClock}</b>
         )}
       </footer>
 

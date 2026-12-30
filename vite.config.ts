@@ -8,7 +8,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // 새 버전은 받아 두고 기다리게 한다. 언제 넘어갈지는 src/app/appUpdate.ts가 정한다.
+      registerType: 'prompt',
       includeAssets: ['icon-180.png'],
       // 글꼴까지 미리 받아 두어 비행기 모드에서도 글자가 그대로 보이게 한다 (NFR-04).
       workbox: { globPatterns: ['**/*.{js,css,html,png,woff2}'] },

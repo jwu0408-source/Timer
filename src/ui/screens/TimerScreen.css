@@ -79,8 +79,23 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+/* 100분 이상(시:분:초)은 글자가 길어서 조금 작게. 그래도 넘치면 왼쪽 글자를 줄인다 */
+.tm-total.is-long .tm-total-left {
+  font-size: 20px;
+}
+.tm-total.is-long .tm-total-all {
+  font-size: 15px;
+}
+.tm-total-nums {
+  flex: none;
 }
 .tm-total-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 13px;
   font-weight: 500;
   color: color-mix(in srgb, var(--p-on) 78%, transparent);
@@ -145,9 +160,18 @@
   font-weight: 700;
   line-height: 1.3;
   color: var(--tone);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* 긴 이름은 자르지 않는다. 낱말 사이에서 줄을 바꾸고, 길수록 글자를 줄인다 (남은 시간 숫자는 그대로) */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.tm-name.is-long {
+  font-size: 30px;
+  line-height: 1.25;
+}
+.tm-name.is-xlong {
+  font-size: 26px;
+  line-height: 1.25;
 }
 .tm.is-running .tm-name {
   color: var(--p-on);
@@ -325,4 +349,18 @@
   font-size: 13px;
   text-align: left;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* 세로가 짧은 화면(작은 iPhone)에서는 여백을 줄여 가운데 영역에 자리를 더 준다 */
+@media (max-height: 600px) {
+  .tm-body {
+    padding-top: 10px;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+  }
+  .tm-controls {
+    margin-top: 12px;
+  }
+  .tm-stat {
+    padding: 6px 6px 8px;
+  }
 }

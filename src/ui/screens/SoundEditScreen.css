@@ -63,3 +63,7 @@
 .snd-item.is-selected > svg {
   color: var(--phase-work);
 }
+.snd-sheet-foot {
+  display: flex;
+  margin-top: 16px;
+}

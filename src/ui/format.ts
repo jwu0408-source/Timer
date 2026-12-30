@@ -5,11 +5,11 @@ import type { Timer } from '../domain/timer/types';
 
 const pad2 = (v: number) => String(v).padStart(2, '0');
 
-/** 분:초 (예: 00:30, 50:10, 101:10). 1000분 이상이면 시:분:초 */
+/** 분:초 (예: 00:30, 50:10, 99:59). 100분 이상이면 시:분:초 (예: 1:40:00, 2:00:00) */
 export function formatClock(total_sec: number): string {
   const s = Math.max(0, Math.floor(total_sec));
   const min = Math.floor(s / 60);
-  if (min >= 1000) return `${Math.floor(s / 3600)}:${pad2(Math.floor((s % 3600) / 60))}:${pad2(s % 60)}`;
+  if (min >= 100) return `${Math.floor(s / 3600)}:${pad2(Math.floor((s % 3600) / 60))}:${pad2(s % 60)}`;
   return `${pad2(min)}:${pad2(s % 60)}`;
 }
 

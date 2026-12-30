@@ -4,6 +4,7 @@ import { useTimers } from '../../app/timersStore';
 import { useTimerRun } from '../../app/useTimerRun';
 import type { RunView } from '../../domain/timer/run';
 import type { Timer } from '../../domain/timer/types';
+import { charLength } from '../../domain/timer/validate';
 import { Digits } from '../components/Digits';
 import { HiddenReturnDialog } from '../components/HiddenReturnDialog';
 import { Icon } from '../components/Icon';
@@ -48,7 +49,11 @@ function TimerRunView({ timer }: { timer: Timer }) {
     step.kind === 'INTERVAL' ? (step.interval_type === 'WORK' ? 'is-work' : 'is-rest') : 'is-prepare';
   const totalSec = Math.round(view.total_ms / 1000);
   const progress = totalSec > 0 ? (totalSec - view.total_remaining_sec) / totalSec : 0;
+  const totalClock = formatClock(totalSec);
   const next = nextText(view);
+  // 구간 이름은 20자까지다. 길면 글자를 줄이고 두 줄로 보여 준다.
+  const nameLength = charLength(step.name);
+  const nameSize = nameLength > 14 ? ' is-xlong' : nameLength > 8 ? ' is-long' : '';
   const cycles = seq.cycle_count >= 2;
   const setsLeft = seq.set_count - step.set;
 
@@ -75,11 +80,11 @@ function TimerRunView({ timer }: { timer: Timer }) {
       </header>
 
       <div className="tm-body">
-        <div className="tm-total">
+        <div className={`tm-total${totalClock.length > 5 ? ' is-long' : ''}`}>
           <span className="tm-total-label">전체 남은 시간</span>
-          <span>
+          <span className="tm-total-nums">
             <Digits className="tm-total-left" text={formatClock(view.total_remaining_sec)} />
-            <span className="tm-total-all">/ {formatClock(totalSec)}</span>
+            <span className="tm-total-all">/ {totalClock}</span>
           </span>
         </div>
         <div className="tm-bar">
@@ -93,7 +98,7 @@ function TimerRunView({ timer }: { timer: Timer }) {
             </div>
             <h2 className="tm-done-title">운동 완료!</h2>
             <p className="tm-done-body">
-              수고했어요. 전체 {withObjectParticle(formatClock(totalSec))} 끝까지 마쳤어요.
+              수고했어요. 전체 {withObjectParticle(totalClock)} 끝까지 마쳤어요.
             </p>
             <p className="tm-done-hint">알림이 끝나면 대기 상태로 돌아와요</p>
           </div>
@@ -105,7 +110,7 @@ function TimerRunView({ timer }: { timer: Timer }) {
                 일시정지
               </div>
             )}
-            <div className="tm-name">{step.name}</div>
+            <div className={`tm-name${nameSize}`}>{step.name}</div>
             <Digits className="tm-digits" text={formatClock(view.step_remaining_sec)} />
             <div className="tm-next">
               {next ? (
