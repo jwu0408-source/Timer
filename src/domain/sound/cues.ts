@@ -12,7 +12,7 @@ export type VoiceClip =
   | 'v1'
   | 'v_start' // "시작"
   | 'v_rest' // "휴식"
-  | 'v_prepare' // "준비"
+  | 'v_prepare' // "준비" (지금은 쓰지 않는다. 준비가 끝날 때는 "시작"이라고 말한다)
   | 'v_set_end' // "세트 종료"
   | 'v_round_end' // "라운드 종료"
   | 'v_cycle_end'; // "사이클 종료"
@@ -34,7 +34,8 @@ export const VOICE_CLIPS: readonly VoiceClip[] = [
 
 /** 기본 알림(음성)이 끝나는 순간에 하는 말 */
 const DEFAULT_WORD: Record<SoundCueType, VoiceClip> = {
-  PREPARE: 'v_prepare',
+  // 준비가 끝나는 순간은 운동이 시작되는 순간이라 "시작"이라고 말한다 (2026-12-30 사용자 결정).
+  PREPARE: 'v_start',
   WORK: 'v_start',
   REST: 'v_rest',
   ROUND: 'v_round_end',

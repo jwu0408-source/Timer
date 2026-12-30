@@ -29,7 +29,7 @@ const CUE_WHEN: Record<SoundCueType, string> = {
 
 /** 기본 알림(음성)이 하는 말 (5.4) */
 const DEFAULT_CUE_SPEECH: Record<SoundCueType, string> = {
-  PREPARE: '3, 2, 1 준비',
+  PREPARE: '3, 2, 1 시작',
   WORK: '3, 2, 1 시작',
   REST: '3, 2, 1 휴식',
   ROUND: '3, 2, 1 라운드 종료',
