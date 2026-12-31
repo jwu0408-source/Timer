@@ -12,6 +12,7 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { useEditor } from '../../app/editorStore';
 import { handleBack, useNav } from '../../app/nav';
 import { cooldownApplies } from '../../domain/timer/edit';
+import { changedSoundCount } from '../../domain/sound/sounds';
 import { totalDurationSec } from '../../domain/timer/sequence';
 import {
   INTERVAL_TYPE_NAMES,
@@ -43,7 +44,7 @@ export function TimerEditScreen() {
 
   const [wheel, setWheel] = useState<Wheel | null>(null);
   const [options, setOptions] = useState(
-    () => !!draft && (draft.cycle_count > 1 || Object.keys(draft.sound_options).length > 0 || draft.voice !== 'female'),
+    () => !!draft && (draft.cycle_count > 1 || changedSoundCount(draft.type, draft.sound_options) > 0 || draft.voice !== 'female'),
   );
   const [saveFailed, setSaveFailed] = useState(false);
   const sensors = useSensors(useSensor(PointerSensor));
@@ -96,7 +97,7 @@ export function TimerEditScreen() {
   const prepareError = draft.prepare_enabled ? errorOf('prepare_sec') : null;
   const showCooldown = cooldownApplies(draft);
   const cooldownError = showCooldown && draft.cooldown_enabled ? errorOf('cooldown_sec') : null;
-  const changedSounds = Object.keys(draft.sound_options).length;
+  const changedSounds = changedSoundCount(draft.type, draft.sound_options);
   const [work, rest] = draft.intervals;
   const totalClock = formatClock(totalDurationSec(draft));
 
@@ -314,7 +315,7 @@ export function TimerEditScreen() {
             <button type="button" className="row" onClick={() => nav.push({ name: 'sound' })}>
               <div className="row-text">
                 <b>알림음</b>
-                <span>준비, 운동, 휴식, 라운드, 사이클</span>
+                <span>{draft.type === 'CUSTOM' ? '준비, 운동, 휴식, 라운드, 사이클' : '준비, 운동, 휴식, 사이클'}</span>
               </div>
               <span className={`row-value${changedSounds > 0 ? ' is-changed' : ''}`}>
                 {changedSounds > 0 ? `${changedSounds}개 바꿈` : '기본 알림'}

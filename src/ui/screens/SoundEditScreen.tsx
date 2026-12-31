@@ -6,9 +6,11 @@ import {
   DEFAULT_SOUND_NAME,
   SOUNDS,
   SOUND_CUE_NAMES,
-  SOUND_CUE_TYPES,
   VOICES,
   changeSoundOption,
+  isSoundChanged,
+  roundSound,
+  soundCueTypesFor,
   soundFor,
   soundName,
   type SoundId,
@@ -24,21 +26,22 @@ const CUE_WHEN: Record<SoundCueType, string> = {
   PREPARE: '준비가 끝나기 전에',
   WORK: '운동 구간으로 넘어갈 때',
   REST: '휴식 구간으로 넘어갈 때',
-  ROUND: '라운드 하나가 끝날 때',
+  ROUND: '다음 라운드가 시작될 때',
   CYCLE: '사이클 하나가 끝날 때',
 };
 
 /** 기본 알림(음성)이 하는 말 (5.4) */
-const DEFAULT_CUE_SPEECH: Record<SoundCueType, string> = {
+const DEFAULT_CUE_SPEECH: Record<Exclude<SoundCueType, 'ROUND'>, string> = {
   PREPARE: '3, 2, 1 시작',
   WORK: '3, 2, 1 시작',
   REST: '3, 2, 1 휴식',
-  ROUND: '3, 2, 1 라운드 종료',
   CYCLE: '사이클 종료',
 };
 
 /** 사운드 목록에 보이는 순서 (디자인 시안의 순서) */
 const SOUND_ORDER: SoundId[] = ['whistle', 'bell', 'buzzer', 'beep'];
+/** "라운드" 알림음 목록: 기본값인 벨이 첫 줄 */
+const ROUND_SOUND_ORDER: SoundId[] = ['bell', 'beep', 'whistle', 'buzzer'];
 
 /** SCR-SND-01 사운드 편집. 확인을 눌러야 편집 중인 타이머에 담긴다 */
 export function SoundEditScreen() {
@@ -110,8 +113,8 @@ export function SoundEditScreen() {
           이 타이머에만 적용돼요. 바꾸지 않으면 기본 알림 “3, 2, 1”을 써요.
         </p>
         <div className="edit-stack">
-          {SOUND_CUE_TYPES.map((cue) => {
-            const changed = soundFor(options, cue) !== null;
+          {soundCueTypesFor(draft.type).map((cue) => {
+            const changed = isSoundChanged(options, cue);
             return (
               <button key={cue} type="button" className="row" onClick={() => setPicking(cue)}>
                 <div className="row-text">
@@ -126,7 +129,8 @@ export function SoundEditScreen() {
             );
           })}
         </div>
-        <p className="snd-note">세트 종료 알림과 운동 종료 알림은 기본 소리로 고정돼요.</p>
+        <p className="snd-note">{draft.type === 'CUSTOM' ? '라운드 알림음 뒤에는 시작할 구간의 알림이 이어져요. ' : ''}
+          세트 종료 알림과 운동 종료 알림은 기본 소리로 고정돼요.</p>
       </div>
 
       <footer className="snd-foot">
@@ -142,17 +146,21 @@ export function SoundEditScreen() {
           onClose={() => setPicking(null)}
         >
           <div className="snd-list">
-            <SoundItem
-              name={DEFAULT_SOUND_NAME}
-              hint={`“${DEFAULT_CUE_SPEECH[picking]}”`}
-              selected={soundFor(options, picking) === null}
-              onClick={() => choose(picking, null)}
-            />
-            {SOUND_ORDER.map((id) => (
+            {/* "라운드"는 음성이 없어서 기본 알림 줄이 없다. 벨이 기본값이다 */}
+            {picking !== 'ROUND' && (
+              <SoundItem
+                name={DEFAULT_SOUND_NAME}
+                hint={`“${DEFAULT_CUE_SPEECH[picking]}”`}
+                selected={soundFor(options, picking) === null}
+                onClick={() => choose(picking, null)}
+              />
+            )}
+            {(picking === 'ROUND' ? ROUND_SOUND_ORDER : SOUND_ORDER).map((id) => (
               <SoundItem
                 key={id}
                 name={SOUNDS.find((s) => s.id === id)?.name ?? id}
-                selected={soundFor(options, picking) === id}
+                hint={picking === 'ROUND' && id === 'bell' ? '기본' : undefined}
+                selected={(picking === 'ROUND' ? roundSound(options) : soundFor(options, picking)) === id}
                 onClick={() => choose(picking, id)}
               />
             ))}

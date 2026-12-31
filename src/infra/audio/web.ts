@@ -19,7 +19,6 @@ const VOICE_FILES: Record<VoiceClip, string> = {
   v_rest: 'rest',
   v_prepare: 'prepare',
   v_set_end: 'set-end',
-  v_round_end: 'round-end',
   v_cycle_end: 'cycle-end',
 };
 /** 이 순서로 찾아보고 먼저 읽히는 파일을 쓴다 */

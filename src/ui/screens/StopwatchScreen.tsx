@@ -17,7 +17,6 @@ import {
   tickStopwatch,
   type Stopwatch,
 } from '../../domain/stopwatch/stopwatch';
-import { Digits } from '../components/Digits';
 import { HiddenReturnDialog } from '../components/HiddenReturnDialog';
 import { Icon } from '../components/Icon';
 import './TimerEditScreen.css';
@@ -25,21 +24,67 @@ import './TimerScreen.css';
 import './StopwatchScreen.css';
 
 const FROZEN_GAP_MS = 1500;
+const ZERO = formatStopwatch(0);
+
+/** "03:27.45"를 글자마다 고정된 칸에 그린다. 점부터 뒤(1/100초)는 작은 글자다 */
+function StopwatchTime({
+  text,
+  className,
+  cells,
+}: {
+  text: string;
+  className?: string;
+  cells?: (el: HTMLSpanElement | null, i: number) => void;
+}) {
+  const dot = text.indexOf('.');
+  return (
+    <span className={`digits sw-time${className ? ` ${className}` : ''}`} role="text" aria-label={text}>
+      {[...text].map((ch, i) => (
+        <span
+          key={i}
+          ref={cells ? (el) => cells(el, i) : undefined}
+          className={ch === ':' ? 'is-sep' : i === dot ? 'is-frac is-sep' : i > dot ? 'is-frac' : undefined}
+          aria-hidden="true"
+        >
+          {ch}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 /** SCR-STW-01 스톱워치. 아무것도 저장하지 않는다. 뒤로 가면 측정과 랩을 버린다 */
 export function StopwatchScreen() {
   const swRef = useRef<Stopwatch>(null as unknown as Stopwatch);
   if (swRef.current === null) swRef.current = createStopwatch();
   const [sw, setSw] = useState(swRef.current);
-  const [clock, setClock] = useState('00:00:00');
+  // 큰 숫자는 화면을 그릴 때마다(1초에 60번쯤) 바뀌므로 React 상태를 거치지 않고 칸의 글자만 바꾼다.
+  const cells = useRef<(HTMLSpanElement | null)[]>([]);
+  const shown = useRef(ZERO);
+  const paint = useCallback((elapsed_ms: number, label: boolean) => {
+    const text = formatStopwatch(elapsed_ms);
+    if (text !== shown.current) {
+      for (let i = 0; i < text.length; i++) {
+        const el = cells.current[i];
+        if (el && text[i] !== shown.current[i]) el.textContent = text[i]!;
+      }
+      // 읽어 주는 글은 초가 바뀔 때와 멈췄을 때만 바꾼다
+      if (label || text.slice(0, 5) !== shown.current.slice(0, 5)) {
+        cells.current[0]?.parentElement?.setAttribute('aria-label', text);
+      }
+      shown.current = text;
+    } else if (label) {
+      cells.current[0]?.parentElement?.setAttribute('aria-label', text);
+    }
+  }, []);
   const [awayMs, setAwayMs] = useState<number | null>(null);
   const lastPump = useRef(0);
 
   const commit = useCallback((next: Stopwatch) => {
     swRef.current = next;
     setSw(next);
-    setClock(formatStopwatch(stopwatchElapsedMs(next, Date.now())));
-  }, []);
+    paint(stopwatchElapsedMs(next, Date.now()), true);
+  }, [paint]);
 
   const comeBack = useCallback(
     (now: number) => {
@@ -60,9 +105,9 @@ export function StopwatchScreen() {
           swRef.current = markStopwatchHidden(cur, lastPump.current);
           comeBack(now);
         } else {
-          const next = tickStopwatch(cur, now); // 99:59:59에 닿으면 멈춘다
+          const next = tickStopwatch(cur, now); // 99:59.99에 닿으면 멈춘다
           if (next !== cur) commit(next);
-          else setClock(formatStopwatch(stopwatchElapsedMs(cur, now)));
+          else paint(stopwatchElapsedMs(cur, now), false);
         }
       }
       lastPump.current = now;
@@ -76,7 +121,7 @@ export function StopwatchScreen() {
       cancelAnimationFrame(raf);
       clearInterval(backup);
     };
-  }, [commit, comeBack]);
+  }, [commit, comeBack, paint]);
 
   useEffect(
     () =>
@@ -139,16 +184,22 @@ export function StopwatchScreen() {
               일시정지
             </div>
           )}
-          <Digits className="sw-digits" text={clock} />
-          <div className="sw-unit">시 : 분 : 초</div>
+          <StopwatchTime
+            className="sw-digits"
+            text={ZERO}
+            cells={(el, i) => {
+              cells.current[i] = el;
+            }}
+          />
+          <div className="sw-unit">분 : 초 . 1/100초</div>
         </div>
 
         {laps.length > 0 && (
           <div className="sw-laps">
             {laps.map((lap) => (
               <div key={lap.no} className="sw-lap">
-                <span>랩 {lap.no}</span>
-                <b>{formatStopwatch(lap.elapsed_ms)}</b>
+                <span className="sw-lap-no">랩 {lap.no}</span>
+                <StopwatchTime className="sw-lap-time" text={formatStopwatch(lap.elapsed_ms)} />
               </div>
             ))}
           </div>

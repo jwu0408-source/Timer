@@ -1,0 +1,227 @@
+/* 가로이면서 높이가 낮은 화면(휴대폰을 가로로 돌렸을 때)의 배치.
+   세로 배치는 건드리지 않는다. 선택자 앞에 .app을 붙여 화면별 스타일보다 우선하게 한다. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app {
+    max-width: none; /* 화면 전체 너비를 쓴다 */
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* ── 타이머 진행 화면: 두 칸 ───────────────────────────── */
+  .app .tm-top-row {
+    height: 44px;
+    padding: 0 max(12px, var(--safe-r)) 0 max(12px, var(--safe-l));
+  }
+  .app .tm-top-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .app .tm-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: 20px;
+    padding: 8px max(20px, var(--safe-r)) max(10px, var(--safe-b)) max(20px, var(--safe-l));
+  }
+  .app .tm-total,
+  .app .tm-bar {
+    grid-column: 1 / -1;
+  }
+  .app .tm-bar {
+    margin-top: 6px;
+  }
+  /* 왼쪽: 구간 이름, 큰 남은 시간, 다음 구간 */
+  .app .tm-center {
+    grid-column: 1;
+    grid-row: 3 / 5;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .app .tm-paused {
+    height: 24px;
+    margin-bottom: 0;
+  }
+  .app .tm-name {
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  .app .tm-name.is-long,
+  .app .tm-name.is-xlong {
+    font-size: 18px;
+  }
+  .app .tm-digits {
+    margin-top: 0;
+    /* 화면 높이에 맞춰 최대한 크게, 왼쪽 칸의 너비는 넘지 않게 (글자 폭은 약 2.22em) */
+    font-size: min(38dvh, calc((100cqw - 370px - var(--safe-l) - var(--safe-r)) / 2.3));
+  }
+  .app .tm-next {
+    height: 30px;
+    margin-top: 0;
+    font-size: 14px;
+  }
+  /* 오른쪽: 라운드/세트/사이클 칸, 그 아래 버튼 */
+  .app .tm-stats {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: center;
+    gap: 8px;
+  }
+  .app .tm-stat {
+    padding: 6px 4px 8px;
+  }
+  .app .tm-stat b {
+    font-size: 28px;
+  }
+  .app .tm-controls {
+    grid-column: 2;
+    grid-row: 4;
+    gap: 12px;
+    margin-top: 8px;
+    min-height: 0;
+  }
+  .app .tm-side i {
+    width: 56px;
+    height: 56px;
+  }
+  .app .tm-side {
+    gap: 2px;
+  }
+  .app .tm-main {
+    height: 56px;
+  }
+  /* 종료 */
+  .app .tm-done-mark {
+    width: 64px;
+    height: 64px;
+  }
+  .app .tm-done-mark svg {
+    width: 36px;
+    height: 36px;
+  }
+  .app .tm-done-title {
+    margin-top: 8px;
+    font-size: 26px;
+  }
+  .app .tm-done-body {
+    font-size: 14px;
+  }
+  .app .tm-done-hint {
+    margin-top: 4px;
+  }
+  .app .tm-notice {
+    left: max(16px, var(--safe-l));
+    right: max(16px, var(--safe-r));
+    bottom: max(12px, var(--safe-b));
+  }
+
+  /* ── 스톱워치: 왼쪽에 시간, 오른쪽에 랩과 버튼 ─────────── */
+  .app .sw-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 20px;
+    padding: 0 max(20px, var(--safe-r)) max(10px, var(--safe-b)) max(20px, var(--safe-l));
+  }
+  .app .sw-clock,
+  .app .sw-clock.has-laps {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    flex: none;
+    padding: 0;
+    min-width: 0;
+  }
+  .app .sw-digits {
+    /* 글자 폭은 약 2.84em */
+    font-size: min(44dvh, calc((100cqw - 370px - var(--safe-l) - var(--safe-r)) / 2.95));
+  }
+  .app .sw-laps {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 6px;
+  }
+  .app .sw-lap {
+    height: 40px;
+  }
+  .app .sw-body .tm-controls {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  /* ── 그 밖의 화면: 노치를 피하고 높이를 아낀다 ─────────── */
+  .app .screen:not(.tm) {
+    padding-left: var(--safe-l);
+    padding-right: var(--safe-r);
+  }
+  .app .topbar {
+    height: calc(env(safe-area-inset-top) + 48px);
+  }
+  .app .screen.tm > .topbar {
+    padding-left: max(8px, var(--safe-l));
+    padding-right: max(12px, var(--safe-r));
+  }
+  .app .fab {
+    right: calc(var(--safe-r) + 24px);
+    bottom: max(16px, var(--safe-b));
+    width: 60px;
+    height: 60px;
+  }
+  .app .edit-foot {
+    min-height: 0;
+    padding: 8px 24px max(8px, var(--safe-b));
+  }
+  .app .snd-foot {
+    padding: 8px 16px max(8px, var(--safe-b));
+  }
+  .app .snd-foot .btn,
+  .app .snd-sheet-foot .btn,
+  .app .wheel-actions .btn {
+    min-height: 46px;
+  }
+
+  /* 바텀시트와 팝업: 화면 높이 안에 들어오고, 넘치면 안에서 스크롤한다 */
+  .app .sheet {
+    width: min(100%, 560px);
+    margin: 0 auto;
+    max-height: calc(100% - 8px);
+    padding: 0 16px max(12px, var(--safe-b));
+  }
+  .app .sheet-grip {
+    padding-top: 8px;
+  }
+  .app .sheet-grip::before {
+    margin-bottom: 8px;
+  }
+  .app .sheet-desc {
+    display: none;
+  }
+  .app .sheet-body {
+    padding-top: 8px;
+  }
+  .app .wheels {
+    padding: 0 0 8px;
+  }
+  /* 휠은 세 칸만 보인다 (가운데 정렬이라 고르는 동작은 같다) */
+  .app .wheel {
+    height: 135px;
+  }
+  .app .wheel-box {
+    height: 52px;
+    margin-top: -26px;
+  }
+  .app .dialog-wrap {
+    padding: 8px max(24px, var(--safe-r)) max(8px, var(--safe-b)) max(24px, var(--safe-l));
+  }
+  .app .dialog {
+    max-width: 420px;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 16px 20px;
+  }
+  .app .dialog-actions {
+    margin-top: 12px;
+  }
+  .app .dialog .btn {
+    min-height: 48px;
+  }
+}

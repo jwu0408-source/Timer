@@ -50,20 +50,32 @@ describe('스톱워치 (FR-19, FR-20)', () => {
     expect(recordLap(paused, sec(6))).toBe(paused);
   });
 
-  it('99:59:59에 닿으면 더 올라가지 않고 멈춘다', () => {
+  it('99:59.99에 닿으면 더 올라가지 않고 멈춘다', () => {
     let sw = startStopwatch(createStopwatch(), T0);
     const late = T0 + STOPWATCH_MAX_MS + 60_000;
     expect(stopwatchElapsedMs(sw, late)).toBe(STOPWATCH_MAX_MS);
     sw = tickStopwatch(sw, late);
     expect(sw.phase).toBe('PAUSED');
-    expect(formatStopwatch(stopwatchElapsedMs(sw, late))).toBe('99:59:59');
+    expect(formatStopwatch(stopwatchElapsedMs(sw, late))).toBe('99:59.99');
+    expect(STOPWATCH_MAX_MS).toBe(5_999_990);
     expect(resumeStopwatch(sw, late)).toBe(sw);
   });
 
-  it('시:분:초로 보여 준다', () => {
-    expect(formatStopwatch(0)).toBe('00:00:00');
-    expect(formatStopwatch(65_999)).toBe('00:01:05');
-    expect(formatStopwatch(3_600_000 + 23 * 60_000 + 4_000)).toBe('01:23:04');
+  it('분:초.1/100초로 보여 준다', () => {
+    expect(formatStopwatch(0)).toBe('00:00.00');
+    expect(formatStopwatch(207_450)).toBe('03:27.45');
+    expect(formatStopwatch(65_999)).toBe('01:05.99'); // 1/100초 아래는 버린다
+    expect(formatStopwatch(9)).toBe('00:00.00');
+    expect(formatStopwatch(10)).toBe('00:00.01');
+    expect(formatStopwatch(59_999)).toBe('00:59.99');
+    expect(formatStopwatch(60_000)).toBe('01:00.00');
+    expect(formatStopwatch(-5)).toBe('00:00.00');
+    expect(formatStopwatch(9_999_999)).toBe('99:59.99');
+  });
+
+  it('랩도 1/100초까지 기록한다', () => {
+    const sw = recordLap(startStopwatch(createStopwatch(), T0), T0 + 207_456);
+    expect(formatStopwatch(sw.laps[0]!.elapsed_ms)).toBe('03:27.45');
   });
 
   it('iPhone 돌아옴 선택: 이어 하기는 가려진 시점에서, 반영하기는 흐른 시간을 더해 잰다', () => {

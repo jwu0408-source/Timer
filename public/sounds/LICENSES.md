@@ -34,5 +34,5 @@
 | rest.wav | "휴식" |
 | prepare.wav | "준비" |
 | set-end.wav | "세트 종료" |
-| round-end.wav | "라운드 종료" |
+| round-end.wav | "라운드 종료". 2026-12-31부터 앱에서 쓰지 않는다 |
 | cycle-end.wav | "사이클 종료" |

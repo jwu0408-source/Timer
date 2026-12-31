@@ -21,8 +21,15 @@
 .sw-digits {
   font-family: var(--font-num);
   font-weight: 700;
-  font-size: min(25cqw, 20dvh);
+  font-size: min(30cqw, 22dvh);
   line-height: 1;
+}
+/* 분:초.1/100초. 1/100초는 분과 초보다 작게, 아래 선을 맞춰서 */
+.sw-time {
+  align-items: baseline;
+}
+.sw-time > span.is-frac {
+  font-size: 0.5em;
 }
 .sw-clock.is-paused .sw-digits {
   color: var(--text-secondary);
@@ -51,17 +58,21 @@
   border-radius: 14px;
   background: var(--bg-card);
 }
-.sw-lap span {
+.sw-lap-no {
   font-size: 16px;
   font-weight: 500;
   color: var(--text-secondary);
 }
-.sw-lap:first-child span {
+.sw-lap:first-child .sw-lap-no {
   color: var(--phase-work);
 }
-.sw-lap b {
+.sw-lap-time {
   font-family: var(--font-num);
   font-weight: 600;
   font-size: 24px;
   line-height: 1;
+}
+/* 랩 줄은 글자가 작아서 1/100초를 덜 줄인다 */
+.sw-lap-time > span.is-frac {
+  font-size: 0.7em;
 }

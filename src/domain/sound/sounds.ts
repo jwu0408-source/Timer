@@ -1,4 +1,4 @@
-import type { SoundCueType, SoundOptions, VoiceId } from '../timer/types';
+import type { SoundCueType, SoundOptions, TimerType, VoiceId } from '../timer/types';
 
 // 사운드 목록 (CLAUDE.md 5.4). 코드 안의 고정 목록이다.
 // 사운드 id는 앱 버전이 바뀌어도 유지한다. 알림 계획(어느 시점에 무슨 소리)은 M3에서 더한다.
@@ -31,6 +31,30 @@ export const SOUND_CUE_NAMES: Record<SoundCueType, string> = {
   CYCLE: '사이클',
 };
 
+/** "라운드" 알림음은 음성이 없다. 바꾸지 않았으면 벨이다 (2026-12-31 사용자 결정) */
+export const ROUND_DEFAULT_SOUND: SoundId = 'bell';
+
+/** 사운드 편집 화면에 보이는 알림 종류. "라운드"는 커스텀 타이머에만 있다 */
+export function soundCueTypesFor(type: TimerType): readonly SoundCueType[] {
+  return type === 'CUSTOM' ? SOUND_CUE_TYPES : SOUND_CUE_TYPES.filter((c) => c !== 'ROUND');
+}
+
+/** "라운드" 알림음. 저장된 값이 없으면(기본 음성이던 예전 타이머 포함) 벨, 직접 고른 효과음은 그대로 */
+export function roundSound(options: SoundOptions): SoundId {
+  return soundFor(options, 'ROUND') ?? ROUND_DEFAULT_SOUND;
+}
+
+/** 그 알림을 기본값에서 바꿨는지. "라운드"는 벨이 기본값이다 */
+export function isSoundChanged(options: SoundOptions, cue: SoundCueType): boolean {
+  const id = soundFor(options, cue);
+  return cue === 'ROUND' ? id !== null && id !== ROUND_DEFAULT_SOUND : id !== null;
+}
+
+/** 이 타이머에서 기본값과 다르게 바꾼 알림음의 수 */
+export function changedSoundCount(type: TimerType, options: SoundOptions): number {
+  return soundCueTypesFor(type).filter((cue) => isSoundChanged(options, cue)).length;
+}
+
 export function isSoundId(id: unknown): id is SoundId {
   return SOUNDS.some((s) => s.id === id);
 }
@@ -58,14 +82,15 @@ export function changeSoundOption(
   sound: SoundId | null,
 ): SoundOptions {
   const out = { ...options };
-  if (sound === null) delete out[cue];
+  // 기본값으로 되돌리면 설정 줄을 지운다. "라운드"의 기본값은 벨이다.
+  if (sound === null || (cue === 'ROUND' && sound === ROUND_DEFAULT_SOUND)) delete out[cue];
   else out[cue] = sound;
   return out;
 }
 
 /** 화면에 보여 줄 사운드 이름 */
 export function soundName(options: SoundOptions, cue: SoundCueType): string {
-  const id = soundFor(options, cue);
+  const id = cue === 'ROUND' ? roundSound(options) : soundFor(options, cue);
   return SOUNDS.find((s) => s.id === id)?.name ?? DEFAULT_SOUND_NAME;
 }
 

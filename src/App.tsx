@@ -7,6 +7,8 @@ import { TimerEditScreen } from './ui/screens/TimerEditScreen';
 import { StopwatchScreen } from './ui/screens/StopwatchScreen';
 import { TimerListScreen } from './ui/screens/TimerListScreen';
 import { TimerScreen } from './ui/screens/TimerScreen';
+// 가로 화면 배치. 화면별 스타일 뒤에 온다.
+import './ui/theme/landscape.css';
 
 function renderScreen(route: Route): ReactNode {
   switch (route.name) {

@@ -137,7 +137,8 @@ export function buildSequence(timer: Timer): Sequence {
     const start_ms = setStart + roundIdx * roundMs + offsets[ivIdx];
     let end_cues: CueType[];
     if (ivIdx < n - 1) end_cues = [intervals[ivIdx + 1].type];
-    else if (roundIdx < R - 1) end_cues = ['ROUND'];
+    // 같은 세트의 다음 라운드로: 라운드 알림 뒤에 시작할 구간의 알림이 이어진다 (5.4)
+    else if (roundIdx < R - 1) end_cues = ['ROUND', intervals[0].type];
     else if (setIdx < sets - 1) end_cues = set === S ? ['SET_END', 'CYCLE'] : ['SET_END'];
     else end_cues = ['FINISH'];
     return {

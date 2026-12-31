@@ -7,8 +7,8 @@ import {
 // 스톱워치 (CLAUDE.md 5.3 끝, 7.6). 아무것도 저장하지 않는다.
 // 타이머와 같이 실제 경과 시간으로 계산한다.
 
-/** 99:59:59. 여기에 닿으면 더 올라가지 않고 멈춘다 */
-export const STOPWATCH_MAX_MS = (99 * 3600 + 59 * 60 + 59) * 1000;
+/** 99:59.99 (분:초.1/100초). 여기에 닿으면 더 올라가지 않고 멈춘다 */
+export const STOPWATCH_MAX_MS = (99 * 60 + 59) * 1000 + 990;
 
 export type StopwatchPhase = 'IDLE' | 'RUNNING' | 'PAUSED';
 export type Lap = { no: number; elapsed_ms: number };
@@ -45,7 +45,7 @@ export function pauseStopwatch(sw: Stopwatch, now: number): Stopwatch {
   return { ...sw, phase: 'PAUSED', base_elapsed_ms: stopwatchElapsedMs(sw, now), hidden: null };
 }
 
-/** ResumeStopwatch. 99:59:59에 닿아 멈춘 뒤에는 이어 가지 않는다 */
+/** ResumeStopwatch. 99:59.99에 닿아 멈춘 뒤에는 이어 가지 않는다 */
 export function resumeStopwatch(sw: Stopwatch, now: number): Stopwatch {
   if (sw.phase !== 'PAUSED' || sw.base_elapsed_ms >= STOPWATCH_MAX_MS) return sw;
   return { ...sw, phase: 'RUNNING', anchor_at: now };
@@ -63,7 +63,7 @@ export function recordLap(sw: Stopwatch, now: number): Stopwatch {
   return { ...sw, laps: [...sw.laps, lap] };
 }
 
-/** 화면을 그릴 때마다 부른다. 99:59:59에 닿았으면 멈춘다 */
+/** 화면을 그릴 때마다 부른다. 99:59.99에 닿았으면 멈춘다 */
 export function tickStopwatch(sw: Stopwatch, now: number): Stopwatch {
   if (sw.phase !== 'RUNNING' || sw.hidden) return sw;
   if (stopwatchElapsedMs(sw, now) < STOPWATCH_MAX_MS) return sw;
@@ -101,9 +101,9 @@ export function applyStopwatchElapsed(sw: Stopwatch, now: number): Stopwatch {
   return tickStopwatch({ ...sw, hidden: null }, now);
 }
 
-/** 시:분:초 (예: 00:01:05) */
+/** 분:초.1/100초 (예: 03:27.45). 1/100초 아래는 버린다 */
 export function formatStopwatch(elapsed_ms: number): string {
-  const total = Math.floor(Math.min(Math.max(0, elapsed_ms), STOPWATCH_MAX_MS) / 1000);
+  const cs = Math.floor(Math.min(Math.max(0, elapsed_ms), STOPWATCH_MAX_MS) / 10);
   const p = (v: number) => String(v).padStart(2, '0');
-  return `${p(Math.floor(total / 3600))}:${p(Math.floor((total % 3600) / 60))}:${p(total % 60)}`;
+  return `${p(Math.floor(cs / 6000))}:${p(Math.floor(cs / 100) % 60)}.${p(cs % 100)}`;
 }

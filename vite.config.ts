@@ -18,7 +18,7 @@ export default defineConfig({
         short_name: '운동 타이머',
         lang: 'ko',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any', // 가로로 돌리면 두 칸 배치가 된다 (landscape.css)
         background_color: '#0D0E10',
         theme_color: '#0D0E10',
         icons: [

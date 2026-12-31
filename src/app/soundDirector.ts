@@ -40,12 +40,12 @@ export function startSoundDirector(): () => void {
         }
         break;
       case 'IntervalEnding': {
-        const clip = countdownClip(event.step, timer.sound_options, event.seconds_left);
+        const clip = countdownClip(event.step, timer, event.seconds_left);
         if (clip) soundPlayer.play([clip], { voice: timer.voice });
         break;
       }
       case 'IntervalCompleted':
-        soundPlayer.play(completionClips(event.step, timer.sound_options), { voice: timer.voice });
+        soundPlayer.play(completionClips(event.step, timer), { voice: timer.voice });
         platform.vibrate(TRANSITION_VIBRATION);
         break;
       case 'TimerFinished':

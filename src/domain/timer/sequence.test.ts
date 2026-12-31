@@ -52,7 +52,7 @@ describe('진행 순서 (5.1)', () => {
     expect(steps.map((s) => s.end_cues)).toEqual([
       ['PREPARE'],
       ['REST'],
-      ['ROUND'],
+      ['ROUND', 'WORK'],
       ['REST'],
       ['FINISH'],
     ]);
